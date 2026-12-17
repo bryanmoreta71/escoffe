@@ -1,0 +1,11 @@
+# Secretos: nunca se versionan
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.pem
+
+node_modules/
+dist/
+coverage/

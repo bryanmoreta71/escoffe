@@ -1,0 +1,148 @@
+{
+    "format": "vibecodear/screens",
+    "formatVersion": 1,
+    "screens": [
+        {
+            "id": "scr-d31efa55",
+            "name": "Iniciar sesión",
+            "description": "Entrada a la app.",
+            "elements": [
+                {
+                    "id": "el-a386f34b",
+                    "type": "TITLE",
+                    "label": "Bienvenido",
+                    "action": "",
+                    "navigateTo": null,
+                    "navigateToName": null,
+                    "calls": null,
+                    "callsName": null,
+                    "data": ""
+                },
+                {
+                    "id": "el-974c63d0",
+                    "type": "INPUT",
+                    "label": "Correo",
+                    "action": "",
+                    "navigateTo": null,
+                    "navigateToName": null,
+                    "calls": null,
+                    "callsName": null,
+                    "data": "email"
+                },
+                {
+                    "id": "el-284cf7d7",
+                    "type": "PASSWORD",
+                    "label": "Contraseña",
+                    "action": "",
+                    "navigateTo": null,
+                    "navigateToName": null,
+                    "calls": null,
+                    "callsName": null,
+                    "data": "contraseña"
+                },
+                {
+                    "id": "el-874b66de",
+                    "type": "BUTTON",
+                    "label": "Entrar",
+                    "action": "Valida los datos e inicia sesión",
+                    "navigateTo": "scr-1d0e9fca",
+                    "navigateToName": "Inicio",
+                    "calls": "cmp-26d5be3c",
+                    "callsName": "Autenticación",
+                    "data": "email y contraseña"
+                },
+                {
+                    "id": "el-3c6c0960",
+                    "type": "LINK",
+                    "label": "Crear cuenta",
+                    "action": "Abre el registro",
+                    "navigateTo": "scr-0915043c",
+                    "navigateToName": "Registro",
+                    "calls": null,
+                    "callsName": null,
+                    "data": ""
+                }
+            ]
+        },
+        {
+            "id": "scr-0915043c",
+            "name": "Registro",
+            "description": "Crear una cuenta.",
+            "elements": [
+                {
+                    "id": "el-6aebb19f",
+                    "type": "TITLE",
+                    "label": "Crea tu cuenta",
+                    "action": "",
+                    "navigateTo": null,
+                    "navigateToName": null,
+                    "calls": null,
+                    "callsName": null,
+                    "data": ""
+                },
+                {
+                    "id": "el-9511f9ad",
+                    "type": "INPUT",
+                    "label": "Correo",
+                    "action": "",
+                    "navigateTo": null,
+                    "navigateToName": null,
+                    "calls": null,
+                    "callsName": null,
+                    "data": "email"
+                },
+                {
+                    "id": "el-9df04497",
+                    "type": "PASSWORD",
+                    "label": "Contraseña",
+                    "action": "",
+                    "navigateTo": null,
+                    "navigateToName": null,
+                    "calls": null,
+                    "callsName": null,
+                    "data": "contraseña (mínimo 8 caracteres)"
+                },
+                {
+                    "id": "el-5cd86913",
+                    "type": "BUTTON",
+                    "label": "Registrarme",
+                    "action": "Crea la cuenta y entra",
+                    "navigateTo": "scr-1d0e9fca",
+                    "navigateToName": "Inicio",
+                    "calls": "cmp-26d5be3c",
+                    "callsName": "Autenticación",
+                    "data": "email y contraseña"
+                }
+            ]
+        },
+        {
+            "id": "scr-1d0e9fca",
+            "name": "Inicio",
+            "description": "Pantalla principal.",
+            "elements": [
+                {
+                    "id": "el-78bdb812",
+                    "type": "TITLE",
+                    "label": "Inicio",
+                    "action": "",
+                    "navigateTo": null,
+                    "navigateToName": null,
+                    "calls": null,
+                    "callsName": null,
+                    "data": ""
+                },
+                {
+                    "id": "el-a549bf22",
+                    "type": "LIST",
+                    "label": "Elementos principales",
+                    "action": "Muestra el contenido principal",
+                    "navigateTo": null,
+                    "navigateToName": null,
+                    "calls": "cmp-ec5dc8d1",
+                    "callsName": "API",
+                    "data": ""
+                }
+            ]
+        }
+    ]
+}

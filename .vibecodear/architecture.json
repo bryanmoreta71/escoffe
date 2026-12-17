@@ -1,0 +1,131 @@
+{
+    "format": "vibecodear/architecture",
+    "formatVersion": 1,
+    "components": [
+        {
+            "id": "cmp-2543f4f5",
+            "name": "Web",
+            "kind": "CLIENT_APP",
+            "kindDescription": "Lo que el usuario ve y toca: la app Android o la web. Contiene las pantallas.",
+            "layer": "FRONTEND",
+            "description": "Interfaz web que usa el usuario en el navegador.",
+            "technology": "React + TypeScript"
+        },
+        {
+            "id": "cmp-ec5dc8d1",
+            "name": "API",
+            "kind": "API",
+            "kindDescription": "La puerta de entrada del servidor: recibe las peticiones de la app y responde.",
+            "layer": "BACKEND",
+            "description": "Recibe las peticiones de la app y responde.",
+            "technology": "Fastify + TypeScript"
+        },
+        {
+            "id": "cmp-03bb3882",
+            "name": "Lógica de negocio",
+            "kind": "SERVICE",
+            "kindDescription": "La lógica de negocio: reglas, cálculos y procesos del servidor.",
+            "layer": "BACKEND",
+            "description": "Reglas y procesos principales del sistema.",
+            "technology": ""
+        },
+        {
+            "id": "cmp-5dafe4b2",
+            "name": "Base de datos",
+            "kind": "DATABASE",
+            "kindDescription": "Donde el servidor guarda los datos de forma permanente.",
+            "layer": "DATA",
+            "description": "Datos permanentes del servidor.",
+            "technology": "PostgreSQL"
+        },
+        {
+            "id": "cmp-26d5be3c",
+            "name": "Autenticación",
+            "kind": "AUTH",
+            "kindDescription": "Registro, inicio de sesión y qué puede hacer cada usuario.",
+            "layer": "BACKEND",
+            "description": "Registro, inicio de sesión y permisos.",
+            "technology": ""
+        }
+    ],
+    "connections": [
+        {
+            "id": "con-0ab305d8",
+            "from": "cmp-2543f4f5",
+            "to": "cmp-ec5dc8d1",
+            "label": "peticiones HTTPS"
+        },
+        {
+            "id": "con-bc6e2f60",
+            "from": "cmp-ec5dc8d1",
+            "to": "cmp-03bb3882",
+            "label": "casos de uso"
+        },
+        {
+            "id": "con-4c09c881",
+            "from": "cmp-03bb3882",
+            "to": "cmp-5dafe4b2",
+            "label": "lee y guarda"
+        },
+        {
+            "id": "con-5cef1459",
+            "from": "cmp-ec5dc8d1",
+            "to": "cmp-26d5be3c",
+            "label": "verifica sesión"
+        },
+        {
+            "id": "con-b2aa0326",
+            "from": "cmp-26d5be3c",
+            "to": "cmp-5dafe4b2",
+            "label": "usuarios"
+        }
+    ],
+    "entities": [
+        {
+            "id": "ent-2db8e153",
+            "name": "Usuario",
+            "description": "Cuenta de una persona.",
+            "componentId": "cmp-5dafe4b2",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "id",
+                    "required": true,
+                    "sensitive": false,
+                    "references": null
+                },
+                {
+                    "name": "email",
+                    "type": "texto",
+                    "required": true,
+                    "sensitive": true,
+                    "references": null
+                },
+                {
+                    "name": "password_hash",
+                    "type": "texto",
+                    "required": true,
+                    "sensitive": true,
+                    "references": null
+                },
+                {
+                    "name": "creado",
+                    "type": "fecha",
+                    "required": true,
+                    "sensitive": false,
+                    "references": null
+                }
+            ]
+        }
+    ],
+    "decisions": [
+        {
+            "id": "adr-ce3388e8",
+            "code": "ADR-001",
+            "title": "Arquitectura inicial",
+            "context": "Punto de partida generado por Vibecodear a partir de las necesidades elegidas.",
+            "decision": "Web, API, Lógica de negocio, Base de datos, Autenticación",
+            "consequences": "Cualquier cambio de arquitectura se registra como una nueva decisión."
+        }
+    ]
+}

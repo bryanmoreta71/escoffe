@@ -1,0 +1,21 @@
+{
+    "format": "vibecodear/requirements",
+    "formatVersion": 1,
+    "requirements": [
+        {
+            "id": "req-71acc594",
+            "code": "RNF-001",
+            "title": "Rendimiento y fluidez",
+            "description": "",
+            "category": "NON_FUNCTIONAL",
+            "priority": "SHOULD",
+            "componentIds": [
+                "cmp-2543f4f5"
+            ],
+            "acceptance": [
+                "Las pantallas principales cargan en menos de 2 segundos",
+                "Ninguna operación larga bloquea la interfaz"
+            ]
+        }
+    ]
+}

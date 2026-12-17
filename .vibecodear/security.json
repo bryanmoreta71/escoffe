@@ -1,0 +1,447 @@
+{
+    "format": "vibecodear/security",
+    "formatVersion": 1,
+    "rules": [
+        "Todos los controles son obligatorios salvo los marcados ACCEPTED_WITH_RISK por el dueño.",
+        "El agente no cambia 'status' en este archivo: informa en .vibecodear/status.json (security[].status) con evidencia.",
+        "Solo el dueño marca PASSED, después de revisar la evidencia."
+    ],
+    "controls": [
+        {
+            "id": "SEC-01",
+            "category": "Gestión de secretos",
+            "title": "Secretos fuera del código",
+            "requirement": "Las API keys, tokens y contraseñas se leen de variables de entorno o de un gestor de secretos. `.env` está en `.gitignore` y solo se versiona `.env.example` sin valores.",
+            "rationale": "Un secreto subido a Git queda en el historial para siempre y cualquiera con acceso al repo puede usarlo.",
+            "verification": "Escaneo de secretos del repositorio (por ejemplo gitleaks) sin hallazgos y `.env` ignorado por Git.",
+            "severity": "CRITICAL",
+            "references": [
+                "OWASP Top 10 A02",
+                "OWASP ASVS V14"
+            ],
+            "componentIds": [],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "SEC-02",
+            "category": "Dependencias",
+            "title": "Dependencias actualizadas y auditadas",
+            "requirement": "Usar versiones mantenidas, fijar versiones y revisar vulnerabilidades conocidas antes de cada entrega.",
+            "rationale": "Gran parte de los ataques entran por librerías con fallos ya publicados.",
+            "verification": "Informe de auditoría de dependencias (npm audit, OWASP Dependency-Check o Gradle) sin vulnerabilidades altas o críticas.",
+            "severity": "HIGH",
+            "references": [
+                "OWASP Top 10 A06"
+            ],
+            "componentIds": [],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "SEC-03",
+            "category": "Validación de entrada",
+            "title": "Validar toda entrada externa",
+            "requirement": "Validar tipo, longitud, formato y rango de todo lo que llega del usuario, de archivos o de la red, en el servidor (o en la app si no hay servidor).",
+            "rationale": "La entrada sin validar es la puerta a inyecciones, fallos y datos corruptos.",
+            "verification": "Tests con entradas inválidas y límites (vacías, muy largas, caracteres especiales) que se rechazan con un error claro.",
+            "severity": "HIGH",
+            "references": [
+                "OWASP Top 10 A03",
+                "OWASP ASVS V5"
+            ],
+            "componentIds": [
+                "cmp-2543f4f5",
+                "cmp-ec5dc8d1",
+                "cmp-03bb3882",
+                "cmp-26d5be3c"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "SEC-04",
+            "category": "Registro y monitoreo",
+            "title": "Errores y logs sin datos sensibles",
+            "requirement": "Los mensajes de error al usuario no muestran detalles internos y los logs nunca incluyen contraseñas, tokens ni datos personales.",
+            "rationale": "Los logs y las trazas de error filtran información útil para un atacante.",
+            "verification": "Revisión de los puntos de log y test que fuerza un error y comprueba la respuesta.",
+            "severity": "MEDIUM",
+            "references": [
+                "OWASP Top 10 A09",
+                "OWASP ASVS V7"
+            ],
+            "componentIds": [],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "SEC-05",
+            "category": "Comunicación",
+            "title": "Solo conexiones cifradas (HTTPS)",
+            "requirement": "Toda comunicación por red usa TLS. No se permite tráfico en texto plano.",
+            "rationale": "Sin cifrado, cualquiera en la misma red puede leer o modificar los datos.",
+            "verification": "Configuración que bloquea HTTP plano (network security config en Android, HSTS en web) y prueba de conexión.",
+            "severity": "HIGH",
+            "references": [
+                "OWASP ASVS V9",
+                "MASVS-NETWORK"
+            ],
+            "componentIds": [
+                "cmp-ec5dc8d1",
+                "cmp-03bb3882",
+                "cmp-26d5be3c"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "AUTH-01",
+            "category": "Autenticación",
+            "title": "Contraseñas con hash fuerte",
+            "requirement": "Guardar las contraseñas solo como hash con Argon2id o bcrypt (nunca en texto plano ni con MD5/SHA1). Exigir longitud mínima de 8 caracteres.",
+            "rationale": "Si roban la base de datos, los hashes fuertes impiden recuperar las contraseñas.",
+            "verification": "Test que comprueba que la columna de contraseña guarda un hash Argon2id/bcrypt y que una contraseña corta se rechaza.",
+            "severity": "CRITICAL",
+            "references": [
+                "OWASP ASVS V2",
+                "OWASP Top 10 A07"
+            ],
+            "componentIds": [
+                "cmp-26d5be3c"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "AUTH-02",
+            "category": "Autenticación",
+            "title": "Límite de intentos de inicio de sesión",
+            "requirement": "Limitar los intentos fallidos por cuenta y por IP, con espera creciente o bloqueo temporal.",
+            "rationale": "Sin límite, un atacante puede probar millones de contraseñas.",
+            "verification": "Test que hace N intentos fallidos y comprueba que el siguiente se bloquea.",
+            "severity": "HIGH",
+            "references": [
+                "OWASP API2:2023",
+                "OWASP Top 10 A07"
+            ],
+            "componentIds": [
+                "cmp-26d5be3c"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "AUTH-03",
+            "category": "Gestión de sesiones",
+            "title": "Sesiones y tokens seguros",
+            "requirement": "Los tokens de sesión expiran, se invalidan al cerrar sesión y se guardan de forma segura (Keystore en Android, cookies HttpOnly en web).",
+            "rationale": "Un token robado que no expira da acceso indefinido a la cuenta.",
+            "verification": "Test que comprueba que tras cerrar sesión el token deja de funcionar y que caduca.",
+            "severity": "HIGH",
+            "references": [
+                "OWASP ASVS V3"
+            ],
+            "componentIds": [
+                "cmp-2543f4f5",
+                "cmp-26d5be3c"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "AUTH-04",
+            "category": "Autenticación",
+            "title": "Recuperación de contraseña segura",
+            "requirement": "El enlace o código de recuperación es de un solo uso, caduca en minutos y no revela si un correo está registrado.",
+            "rationale": "La recuperación mal hecha es una forma habitual de robar cuentas.",
+            "verification": "Test de que un código usado o caducado se rechaza y que la respuesta es igual exista o no el correo.",
+            "severity": "MEDIUM",
+            "references": [
+                "OWASP ASVS V2"
+            ],
+            "componentIds": [
+                "cmp-26d5be3c"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "ACC-01",
+            "category": "Autorización",
+            "title": "Permiso comprobado en cada endpoint",
+            "requirement": "Cada petición al servidor comprueba en el servidor quién es el usuario y si puede hacer esa acción. Todo está denegado por defecto.",
+            "rationale": "El fallo de control de acceso es el riesgo número uno de OWASP.",
+            "verification": "Tests que llaman a cada endpoint sin sesión y con un usuario sin permiso, y reciben 401/403.",
+            "severity": "CRITICAL",
+            "references": [
+                "OWASP Top 10 A01",
+                "OWASP API5:2023",
+                "OWASP ASVS V4"
+            ],
+            "componentIds": [
+                "cmp-ec5dc8d1",
+                "cmp-03bb3882"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "ACC-02",
+            "category": "Autorización",
+            "title": "Cada usuario solo ve sus propios datos (IDOR/BOLA)",
+            "requirement": "Al pedir un recurso por id, el servidor verifica que pertenece al usuario (o que tiene permiso). Nunca confiar en el id que manda la app.",
+            "rationale": "Cambiar un número en la URL no debe dar acceso a los datos de otra persona.",
+            "verification": "Test donde el usuario A pide un recurso del usuario B y recibe 403/404.",
+            "severity": "CRITICAL",
+            "references": [
+                "OWASP API1:2023",
+                "OWASP Top 10 A01"
+            ],
+            "componentIds": [
+                "cmp-ec5dc8d1",
+                "cmp-03bb3882",
+                "cmp-5dafe4b2"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "ACC-03",
+            "category": "Seguridad de API",
+            "title": "No devolver ni aceptar campos de más",
+            "requirement": "Las respuestas solo incluyen los campos necesarios y las peticiones solo aceptan campos permitidos (lista blanca).",
+            "rationale": "Evita filtrar datos internos y que alguien se suba a administrador enviando un campo extra.",
+            "verification": "Test que envía un campo no permitido (por ejemplo «role») y comprueba que se ignora o rechaza.",
+            "severity": "HIGH",
+            "references": [
+                "OWASP API3:2023"
+            ],
+            "componentIds": [
+                "cmp-ec5dc8d1"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "API-01",
+            "category": "Seguridad de API",
+            "title": "Límite de peticiones y de tamaño",
+            "requirement": "Limitar peticiones por usuario/IP, el tamaño del cuerpo y la paginación máxima.",
+            "rationale": "Sin límites, un solo cliente puede tumbar el servidor o disparar costos.",
+            "verification": "Test que supera el límite y recibe 429, y que un cuerpo demasiado grande se rechaza.",
+            "severity": "HIGH",
+            "references": [
+                "OWASP API4:2023"
+            ],
+            "componentIds": [
+                "cmp-ec5dc8d1"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "API-02",
+            "category": "Configuración",
+            "title": "CORS restringido y cabeceras de seguridad",
+            "requirement": "CORS solo permite los orígenes propios y se envían cabeceras de seguridad (CSP, X-Content-Type-Options, HSTS).",
+            "rationale": "Una configuración abierta permite que otras webs usen la API en nombre del usuario.",
+            "verification": "Petición desde un origen no permitido que falla y revisión de cabeceras de respuesta.",
+            "severity": "MEDIUM",
+            "references": [
+                "OWASP Top 10 A05",
+                "OWASP API8:2023"
+            ],
+            "componentIds": [
+                "cmp-ec5dc8d1"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "API-03",
+            "category": "Seguridad de API",
+            "title": "Inventario y documentación de endpoints",
+            "requirement": "Mantener una lista (por ejemplo OpenAPI) de todos los endpoints con su versión; retirar los que no se usen.",
+            "rationale": "Los endpoints olvidados o de prueba suelen quedar sin proteger.",
+            "verification": "Archivo OpenAPI en el repo que coincide con las rutas reales.",
+            "severity": "LOW",
+            "references": [
+                "OWASP API9:2023"
+            ],
+            "componentIds": [
+                "cmp-ec5dc8d1"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "LOG-01",
+            "category": "Registro y monitoreo",
+            "title": "Registro de eventos de seguridad",
+            "requirement": "Registrar inicios de sesión, fallos de acceso y cambios de permisos con fecha y usuario, y alertar ante patrones anómalos.",
+            "rationale": "Sin registros no se puede detectar ni investigar un ataque.",
+            "verification": "Test que provoca un acceso denegado y comprueba que queda registrado sin datos sensibles.",
+            "severity": "MEDIUM",
+            "references": [
+                "OWASP Top 10 A09",
+                "OWASP ASVS V7"
+            ],
+            "componentIds": [
+                "cmp-ec5dc8d1",
+                "cmp-03bb3882",
+                "cmp-26d5be3c"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "DB-01",
+            "category": "Inyección SQL",
+            "title": "Consultas parametrizadas",
+            "requirement": "Todas las consultas usan parámetros o un ORM. Nunca concatenar texto del usuario en SQL.",
+            "rationale": "La inyección SQL permite leer o borrar toda la base de datos.",
+            "verification": "Búsqueda en el código de SQL construido con concatenación (sin resultados) y test con «' OR 1=1 --».",
+            "severity": "CRITICAL",
+            "references": [
+                "OWASP Top 10 A03",
+                "OWASP ASVS V5"
+            ],
+            "componentIds": [
+                "cmp-5dafe4b2"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "DB-02",
+            "category": "Copias de seguridad",
+            "title": "Copias de seguridad y restauración probada",
+            "requirement": "Copias automáticas y cifradas de la base de datos, y una prueba de restauración documentada.",
+            "rationale": "Sin copias, un fallo o un ataque de ransomware puede borrar todo.",
+            "verification": "Registro de la última restauración de prueba correcta.",
+            "severity": "HIGH",
+            "references": [
+                "OWASP ASVS V8"
+            ],
+            "componentIds": [
+                "cmp-5dafe4b2"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "DB-03",
+            "category": "Base de datos",
+            "title": "Mínimo privilegio en la base de datos",
+            "requirement": "La aplicación se conecta con un usuario que solo tiene los permisos que necesita (sin permisos de administrador).",
+            "rationale": "Limita el daño si alguien consigue ejecutar consultas.",
+            "verification": "Revisión de los permisos del usuario de conexión.",
+            "severity": "MEDIUM",
+            "references": [
+                "OWASP ASVS V1",
+                "OWASP ASVS V14"
+            ],
+            "componentIds": [
+                "cmp-5dafe4b2"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "DB-04",
+            "category": "Protección de datos",
+            "title": "Cifrar los datos sensibles",
+            "requirement": "Los campos marcados como sensibles (datos personales, documentos, salud, pagos) se cifran en reposo y se minimizan.",
+            "rationale": "Si los datos se filtran, el cifrado evita que se puedan leer.",
+            "verification": "Test o revisión que muestra que esos campos no se guardan en claro.",
+            "severity": "HIGH",
+            "references": [
+                "OWASP Top 10 A02",
+                "OWASP ASVS V6",
+                "OWASP ASVS V8"
+            ],
+            "componentIds": [
+                "cmp-5dafe4b2"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "WEB-01",
+            "category": "XSS",
+            "title": "Protección contra XSS",
+            "requirement": "Escapar toda salida que venga del usuario, no usar innerHTML con datos externos y definir una Content-Security-Policy.",
+            "rationale": "El XSS permite ejecutar código en el navegador de otros usuarios y robar sus sesiones.",
+            "verification": "Test que guarda «<script>alert(1)</script>» y comprueba que se muestra como texto.",
+            "severity": "HIGH",
+            "references": [
+                "OWASP Top 10 A03",
+                "OWASP ASVS V5"
+            ],
+            "componentIds": [
+                "cmp-2543f4f5"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "WEB-02",
+            "category": "CSRF",
+            "title": "Protección contra CSRF",
+            "requirement": "Si la sesión usa cookies, las acciones que cambian datos exigen token anti-CSRF o cookies SameSite=Strict/Lax.",
+            "rationale": "Otra web podría hacer acciones en nombre del usuario sin que lo sepa.",
+            "verification": "Test que envía un POST sin token CSRF y recibe 403.",
+            "severity": "HIGH",
+            "references": [
+                "OWASP ASVS V4"
+            ],
+            "componentIds": [
+                "cmp-2543f4f5",
+                "cmp-ec5dc8d1"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        },
+        {
+            "id": "WEB-03",
+            "category": "Gestión de sesiones",
+            "title": "Cookies seguras",
+            "requirement": "Las cookies de sesión llevan Secure, HttpOnly y SameSite.",
+            "rationale": "Sin estas banderas la cookie se puede robar por XSS o por red.",
+            "verification": "Revisión de las cabeceras Set-Cookie.",
+            "severity": "HIGH",
+            "references": [
+                "OWASP ASVS V3"
+            ],
+            "componentIds": [
+                "cmp-26d5be3c"
+            ],
+            "status": "NOT_STARTED",
+            "evidence": "",
+            "custom": false
+        }
+    ]
+}

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vibecodear/status.schema.json",
+  "title": "Informe de avance del agente para Vibecodear",
+  "type": "object",
+  "required": ["format", "formatVersion", "updatedAt", "summary", "tasks"],
+  "properties": {
+    "format": { "const": "vibecodear/status" },
+    "formatVersion": { "const": 1 },
+    "updatedAt": { "type": "string", "description": "Fecha ISO-8601 del informe" },
+    "agent": { "type": "string", "description": "Quién escribe el informe, por ejemplo Claude Code" },
+    "summary": { "type": "string", "maxLength": 2000 },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "status"],
+        "properties": {
+          "id": { "type": "string", "description": "Código de tarea de tasks.json, por ejemplo T-001" },
+          "status": { "enum": ["TODO", "IN_PROGRESS", "DONE", "BLOCKED", "FAILED"] },
+          "notes": { "type": "string" },
+          "files": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "description": "Estado por componente de architecture.json. Un id nuevo con name y kind es un componente fuera del plano que el dueño debe aprobar.",
+      "items": {
+        "type": "object",
+        "required": ["id", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "status": { "enum": ["TODO", "IN_PROGRESS", "DONE", "BLOCKED", "FAILED"] },
+          "notes": { "type": "string" },
+          "name": { "type": "string" },
+          "kind": { "type": "string" },
+          "files": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "security": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "status"],
+        "properties": {
+          "id": { "type": "string", "description": "Id del control en security.json, por ejemplo AUTH-01" },
+          "status": { "enum": ["NOT_IMPLEMENTED", "PARTIAL", "IMPLEMENTED", "NOT_APPLICABLE"] },
+          "evidence": { "type": "string", "description": "Test o archivo que lo demuestra. Obligatorio para IMPLEMENTED." }
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "severity"],
+        "properties": {
+          "title": { "type": "string" },
+          "severity": { "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+          "componentId": { "type": "string" },
+          "taskId": { "type": "string" },
+          "details": { "type": "string" }
+        }
+      }
+    },
+    "env": {
+      "type": "array",
+      "description": "Variables de entorno que el código necesita. Solo nombres, nunca valores.",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,63}$" },
+          "purpose": { "type": "string" },
+          "required": { "type": "boolean" }
+        }
+      }
+    },
+    "tests": {
+      "type": ["object", "null"],
+      "properties": {
+        "command": { "type": "string" },
+        "run": { "type": "integer", "minimum": 0 },
+        "passed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

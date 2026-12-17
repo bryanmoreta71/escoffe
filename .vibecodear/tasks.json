@@ -1,0 +1,128 @@
+{
+    "format": "vibecodear/tasks",
+    "formatVersion": 1,
+    "tasks": [
+        {
+            "id": "task-cf8f867a",
+            "code": "T-001",
+            "title": "Implementar Web",
+            "description": "Lo que el usuario ve y toca: la app Android o la web. Contiene las pantallas. Interfaz web que usa el usuario en el navegador. Tecnología: React + TypeScript. Conexiones: Web → API (peticiones HTTPS).",
+            "componentIds": [
+                "cmp-2543f4f5"
+            ],
+            "requirementCodes": [
+                "RNF-001"
+            ],
+            "screenIds": [],
+            "allowedPaths": [],
+            "acceptance": [
+                "Un usuario nuevo puede registrarse con correo y contraseña",
+                "Un usuario registrado puede iniciar y cerrar sesión",
+                "Las credenciales incorrectas muestran un error sin decir cuál dato falló",
+                "Las pantallas principales cargan en menos de 2 segundos",
+                "Ninguna operación larga bloquea la interfaz",
+                "Seguridad SEC-03: Validar toda entrada externa (con evidencia)",
+                "Seguridad AUTH-03: Sesiones y tokens seguros (con evidencia)",
+                "Seguridad WEB-01: Protección contra XSS (con evidencia)",
+                "Seguridad WEB-02: Protección contra CSRF (con evidencia)",
+                "Los tests del componente pasan"
+            ],
+            "approvedByOwner": false
+        },
+        {
+            "id": "task-7c31969d",
+            "code": "T-002",
+            "title": "Implementar API",
+            "description": "La puerta de entrada del servidor: recibe las peticiones de la app y responde. Recibe las peticiones de la app y responde. Tecnología: Fastify + TypeScript. Conexiones: Web → API (peticiones HTTPS); API → Lógica de negocio (casos de uso); API → Autenticación (verifica sesión).",
+            "componentIds": [
+                "cmp-ec5dc8d1"
+            ],
+            "requirementCodes": [],
+            "screenIds": [],
+            "allowedPaths": [],
+            "acceptance": [
+                "Seguridad SEC-03: Validar toda entrada externa (con evidencia)",
+                "Seguridad SEC-05: Solo conexiones cifradas (HTTPS) (con evidencia)",
+                "Seguridad ACC-01: Permiso comprobado en cada endpoint (con evidencia)",
+                "Seguridad ACC-02: Cada usuario solo ve sus propios datos (IDOR/BOLA) (con evidencia)",
+                "Seguridad ACC-03: No devolver ni aceptar campos de más (con evidencia)",
+                "Seguridad API-01: Límite de peticiones y de tamaño (con evidencia)",
+                "Seguridad API-02: CORS restringido y cabeceras de seguridad (con evidencia)",
+                "Seguridad API-03: Inventario y documentación de endpoints (con evidencia)",
+                "Seguridad LOG-01: Registro de eventos de seguridad (con evidencia)",
+                "Seguridad WEB-02: Protección contra CSRF (con evidencia)",
+                "Los tests del componente pasan"
+            ],
+            "approvedByOwner": false
+        },
+        {
+            "id": "task-a333bdb1",
+            "code": "T-003",
+            "title": "Implementar Lógica de negocio",
+            "description": "La lógica de negocio: reglas, cálculos y procesos del servidor. Reglas y procesos principales del sistema. Conexiones: API → Lógica de negocio (casos de uso); Lógica de negocio → Base de datos (lee y guarda).",
+            "componentIds": [
+                "cmp-03bb3882"
+            ],
+            "requirementCodes": [],
+            "screenIds": [],
+            "allowedPaths": [],
+            "acceptance": [
+                "Seguridad SEC-03: Validar toda entrada externa (con evidencia)",
+                "Seguridad SEC-05: Solo conexiones cifradas (HTTPS) (con evidencia)",
+                "Seguridad ACC-01: Permiso comprobado en cada endpoint (con evidencia)",
+                "Seguridad ACC-02: Cada usuario solo ve sus propios datos (IDOR/BOLA) (con evidencia)",
+                "Seguridad LOG-01: Registro de eventos de seguridad (con evidencia)",
+                "Los tests del componente pasan"
+            ],
+            "approvedByOwner": false
+        },
+        {
+            "id": "task-fc84914e",
+            "code": "T-004",
+            "title": "Implementar Base de datos",
+            "description": "Donde el servidor guarda los datos de forma permanente. Datos permanentes del servidor. Tecnología: PostgreSQL. Conexiones: Lógica de negocio → Base de datos (lee y guarda); Autenticación → Base de datos (usuarios).",
+            "componentIds": [
+                "cmp-5dafe4b2"
+            ],
+            "requirementCodes": [],
+            "screenIds": [],
+            "allowedPaths": [],
+            "acceptance": [
+                "Seguridad ACC-02: Cada usuario solo ve sus propios datos (IDOR/BOLA) (con evidencia)",
+                "Seguridad DB-01: Consultas parametrizadas (con evidencia)",
+                "Seguridad DB-02: Copias de seguridad y restauración probada (con evidencia)",
+                "Seguridad DB-03: Mínimo privilegio en la base de datos (con evidencia)",
+                "Seguridad DB-04: Cifrar los datos sensibles (con evidencia)",
+                "Los tests del componente pasan"
+            ],
+            "approvedByOwner": false
+        },
+        {
+            "id": "task-24b13d10",
+            "code": "T-005",
+            "title": "Implementar Autenticación",
+            "description": "Registro, inicio de sesión y qué puede hacer cada usuario. Registro, inicio de sesión y permisos. Conexiones: API → Autenticación (verifica sesión); Autenticación → Base de datos (usuarios).",
+            "componentIds": [
+                "cmp-26d5be3c"
+            ],
+            "requirementCodes": [],
+            "screenIds": [],
+            "allowedPaths": [],
+            "acceptance": [
+                "Un usuario nuevo puede registrarse con correo y contraseña",
+                "Un usuario registrado puede iniciar y cerrar sesión",
+                "Las credenciales incorrectas muestran un error sin decir cuál dato falló",
+                "Seguridad SEC-03: Validar toda entrada externa (con evidencia)",
+                "Seguridad SEC-05: Solo conexiones cifradas (HTTPS) (con evidencia)",
+                "Seguridad AUTH-01: Contraseñas con hash fuerte (con evidencia)",
+                "Seguridad AUTH-02: Límite de intentos de inicio de sesión (con evidencia)",
+                "Seguridad AUTH-03: Sesiones y tokens seguros (con evidencia)",
+                "Seguridad AUTH-04: Recuperación de contraseña segura (con evidencia)",
+                "Seguridad LOG-01: Registro de eventos de seguridad (con evidencia)",
+                "Seguridad WEB-03: Cookies seguras (con evidencia)",
+                "Los tests del componente pasan"
+            ],
+            "approvedByOwner": false
+        }
+    ]
+}
