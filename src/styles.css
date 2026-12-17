@@ -433,6 +433,32 @@ a {
   }
 }
 
+/* Equipo */
+.equipo {
+  padding: 0 var(--margen) clamp(5rem, 10vw, 8rem);
+}
+.equipo__cabeza {
+  display: grid;
+  gap: 1.25rem;
+  margin-bottom: 2.5rem;
+}
+.equipo__cabeza h2 {
+  color: var(--vino);
+}
+.equipo__foto {
+  aspect-ratio: 4 / 3;
+  border-radius: 2rem 2rem 0 0;
+}
+@media (min-width: 62rem) {
+  .equipo__cabeza {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+  .equipo__foto {
+    aspect-ratio: 16 / 9;
+  }
+}
+
 /* Cafés */
 .cafes {
   padding: clamp(5rem, 10vw, 8rem) 0;

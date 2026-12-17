@@ -136,6 +136,18 @@ function Historia() {
   );
 }
 
+function Equipo() {
+  return (
+    <section className="equipo" aria-labelledby="equipo-titulo">
+      <div className="equipo__cabeza">
+        <h2 id="equipo-titulo">Nuestro equipo</h2>
+        <p>Detrás de cada empaque hay un equipo en Guayaquil que cuida el café desde la finca hasta tu taza.</p>
+      </div>
+      <Foto nombre="equipo" alt="El equipo de EScoffee reunido en su celebración de Navidad" className="equipo__foto" velocidad={0.14} />
+    </section>
+  );
+}
+
 function Cafes() {
   const [linea, setLinea] = useState<Linea | 'todos'>('todos');
   const carrusel = useRef<HTMLUListElement>(null);
@@ -389,6 +401,7 @@ export function App() {
         <Portada />
         <FranjaRegiones />
         <Historia />
+        <Equipo />
         <Cafes />
         <Proceso />
         <Comercio />
