@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { App } from './App';
 import { cafes } from './data/contenido';
 import { filtrarCafes } from './services/cafes';
+import { desplazamiento } from './components/movimiento';
 
 describe('filtrarCafes', () => {
   it('devuelve todos los cafés con "todos"', () => {
@@ -16,18 +17,31 @@ describe('filtrarCafes', () => {
   });
 });
 
+describe('desplazamiento (parallax)', () => {
+  it('es cero cuando el elemento está centrado en la pantalla', () => {
+    expect(desplazamiento(300, 200, 800, 0.2)).toBeCloseTo(0);
+  });
+
+  it('mueve en sentido contrario al de la distancia y proporcional a la velocidad', () => {
+    // centro a 500 px por debajo del centro de la pantalla
+    expect(desplazamiento(800, 200, 800, 0.1)).toBe(-50);
+    expect(desplazamiento(-200, 200, 800, 0.1)).toBe(50);
+    expect(desplazamiento(800, 200, 800, -0.1)).toBe(50);
+  });
+});
+
 describe('App', () => {
   it('muestra el titular y las secciones principales', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('cafés de especialidad');
-    for (const t of ['Trece cafés, un país', 'Del cafetal a tu taza', 'Visítanos']) {
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Café de altura');
+    for (const t of ['Trece cafés, un mapa del Ecuador', 'Del cafetal a tu taza', 'Visítanos']) {
       expect(screen.getByRole('heading', { name: t })).toBeInTheDocument();
     }
   });
 
   it('filtra los cafés por línea al pulsar el filtro', async () => {
     render(<App />);
-    const lista = screen.getByRole('heading', { name: 'Trece cafés, un país' }).closest('section')!.querySelector('ul')!;
+    const lista = screen.getByRole('heading', { name: 'Trece cafés, un mapa del Ecuador' }).closest('section')!.querySelector('ul')!;
     expect(within(lista).getAllByRole('listitem')).toHaveLength(13);
 
     const boton = screen.getByRole('button', { name: /Blends de la casa/ });

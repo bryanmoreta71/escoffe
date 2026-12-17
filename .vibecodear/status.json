@@ -1,34 +1,118 @@
 {
   "format": "vibecodear/status",
   "formatVersion": 1,
-  "updatedAt": "2026-12-17T18:12:17Z",
+  "updatedAt": "2026-12-17T19:48:11Z",
   "agent": "Claude Code",
-  "summary": "Web pública de EScoffee (demo) implementada: una página en React + Vite con portada, 13 cafés con filtro, proceso del café, comercio directo, Educare, Cold Brew y contacto. Usa las fotos, el logo y los empaques del sitio original. No hay backend: inicio de sesión, registro, API y base de datos quedan pendientes de confirmar con el dueño.",
+  "summary": "Web pública de EScoffee rediseñada (v2): colores de la marca, tipografía nueva, movimiento al hacer scroll (parallax, revelado de fotos, proceso con foto fija), carrusel de 13 cafés, comercio directo, Educare, Cold Brew y contacto. Publicada en Vercel desde main. Sin backend: inicio de sesión, registro, API y base de datos pendientes de confirmar con el dueño.",
   "tasks": [
-    { "id": "T-001", "status": "DONE", "notes": "Web informativa completa. Las pantallas de Iniciar sesión, Registro e Inicio del plano no se hicieron: requieren backend y no son necesarias para la demo.", "files": ["index.html", "src/App.tsx", "src/styles.css", "src/components/Baldosa.tsx", "src/data/contenido.ts", "src/services/cafes.ts", "src/App.test.tsx", "public/img/"] },
-    { "id": "T-002", "status": "TODO", "notes": "Pendiente de confirmar si el sitio necesita API." },
-    { "id": "T-003", "status": "TODO" },
-    { "id": "T-004", "status": "TODO" },
-    { "id": "T-005", "status": "TODO", "notes": "Pendiente de confirmar si hace falta cuentas de usuario." }
+    {
+      "id": "T-001",
+      "status": "DONE",
+      "notes": "Web informativa completa. Las pantallas de Iniciar sesión, Registro e Inicio del plano no se hicieron: requieren backend y no son necesarias para la demo.",
+      "files": [
+        "index.html",
+        "src/App.tsx",
+        "src/styles.css",
+        "src/components/movimiento.ts",
+        "src/data/contenido.ts",
+        "src/services/cafes.ts",
+        "src/App.test.tsx",
+        "public/img/",
+        "demo/escoffee-demo.html"
+      ]
+    },
+    {
+      "id": "T-002",
+      "status": "TODO",
+      "notes": "Pendiente de confirmar si el sitio necesita API."
+    },
+    {
+      "id": "T-003",
+      "status": "TODO"
+    },
+    {
+      "id": "T-004",
+      "status": "TODO"
+    },
+    {
+      "id": "T-005",
+      "status": "TODO",
+      "notes": "Pendiente de confirmar si hace falta cuentas de usuario."
+    }
   ],
   "components": [
-    { "id": "cmp-2543f4f5", "status": "DONE", "notes": "Sitio estático de una página.", "files": ["src/"] },
-    { "id": "cmp-ec5dc8d1", "status": "TODO" },
-    { "id": "cmp-03bb3882", "status": "TODO" },
-    { "id": "cmp-26d5be3c", "status": "TODO" },
-    { "id": "cmp-5dafe4b2", "status": "TODO" }
+    {
+      "id": "cmp-2543f4f5",
+      "status": "DONE",
+      "notes": "Sitio estático de una página.",
+      "files": [
+        "src/"
+      ]
+    },
+    {
+      "id": "cmp-ec5dc8d1",
+      "status": "TODO"
+    },
+    {
+      "id": "cmp-03bb3882",
+      "status": "TODO"
+    },
+    {
+      "id": "cmp-26d5be3c",
+      "status": "TODO"
+    },
+    {
+      "id": "cmp-5dafe4b2",
+      "status": "TODO"
+    }
   ],
   "security": [
-    { "id": "SEC-01", "status": "IMPLEMENTED", "evidence": "El código no contiene secretos ni necesita variables de entorno; .env está en .gitignore." },
-    { "id": "SEC-02", "status": "IMPLEMENTED", "evidence": "npm audit: 0 vulnerabilidades (package-lock.json)." },
-    { "id": "WEB-01", "status": "PARTIAL", "evidence": "Sin HTML dinámico (React escapa la salida); CSP en el build de producción (vite.config.ts). Falta enviar la CSP como cabecera HTTP en el servidor." },
-    { "id": "WEB-02", "status": "NOT_APPLICABLE", "evidence": "No hay formularios ni peticiones con estado." }
+    {
+      "id": "SEC-01",
+      "status": "IMPLEMENTED",
+      "evidence": "El código no contiene secretos ni necesita variables de entorno; .env está en .gitignore."
+    },
+    {
+      "id": "SEC-02",
+      "status": "IMPLEMENTED",
+      "evidence": "npm audit: 0 vulnerabilidades (package-lock.json)."
+    },
+    {
+      "id": "WEB-01",
+      "status": "PARTIAL",
+      "evidence": "Sin HTML dinámico (React escapa la salida); CSP en el build de producción (vite.config.ts). Falta enviar la CSP como cabecera HTTP en el servidor."
+    },
+    {
+      "id": "WEB-02",
+      "status": "NOT_APPLICABLE",
+      "evidence": "No hay formularios ni peticiones con estado."
+    }
   ],
   "issues": [
-    { "title": "Descripciones de los blends sin confirmar", "severity": "LOW", "componentId": "cmp-2543f4f5", "details": "Las notas de Intenso y Forte Blend se escribieron a partir del nombre porque la etiqueta original no se lee. Confirmar con la cafetería." },
-    { "title": "Fotos originales de baja resolución", "severity": "LOW", "componentId": "cmp-2543f4f5", "details": "Las imágenes de escoffee.com miden como máximo ~520 px. Pedir originales en alta resolución." },
-    { "title": "Fuentes cargadas desde Google Fonts", "severity": "LOW", "componentId": "cmp-2543f4f5", "details": "Para privacidad y rendimiento se pueden alojar en el propio servidor." }
+    {
+      "title": "Descripciones de los blends sin confirmar",
+      "severity": "LOW",
+      "componentId": "cmp-2543f4f5",
+      "details": "Las notas de Intenso y Forte Blend se escribieron a partir del nombre porque la etiqueta original no se lee. Confirmar con la cafetería."
+    },
+    {
+      "title": "Fotos originales de baja resolución",
+      "severity": "LOW",
+      "componentId": "cmp-2543f4f5",
+      "details": "Las imágenes de escoffee.com miden como máximo ~520 px. Pedir originales en alta resolución."
+    },
+    {
+      "title": "Fuentes cargadas desde Google Fonts",
+      "severity": "LOW",
+      "componentId": "cmp-2543f4f5",
+      "details": "Para privacidad y rendimiento se pueden alojar en el propio servidor."
+    }
   ],
   "env": [],
-  "tests": { "command": "npm test", "run": 6, "passed": 6, "failed": 0 }
+  "tests": {
+    "command": "npm test",
+    "run": 8,
+    "passed": 8,
+    "failed": 0
+  }
 }

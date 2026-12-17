@@ -37,23 +37,33 @@ export const lineas: readonly { id: Linea | 'todos'; nombre: string }[] = [
 export const pasos = [
   {
     titulo: 'Siembra',
+    foto: 'caficultor',
+    alt: 'Caficultor revisando plántulas de café',
     texto: 'La semilla germina entre 45 y 50 días. A los brotes les dicen fósforos; cuando salen las primeras hojas, chapolas.',
   },
   {
     titulo: 'Cosecha a mano',
-    texto: 'Cada cereza se recoge una por una, solo cuando alcanza un rojo intenso.',
+    foto: 'cerezas',
+    alt: 'Canasta llena de cerezas de café maduras',
+    texto: 'Cada cereza se recoge una por una, solo cuando alcanza un rojo intenso. La pulpa vuelve a la tierra como abono.',
   },
   {
-    titulo: 'Despulpado y reposo',
-    texto: 'La pulpa vuelve a la tierra como abono. El grano reposa 24 horas en agua fría de montaña: esa fermentación suave le da su aroma.',
+    titulo: 'Reposo y secado al sol',
+    foto: 'artesanas',
+    alt: 'Artesanas del café junto a una cama de secado',
+    texto: 'El grano reposa 24 horas en agua fría de montaña y luego se seca al aire libre, de 15 días a más de un mes, volteándolo una y otra vez.',
   },
   {
-    titulo: 'Secado al sol',
-    texto: 'De 15 días a más de un mes en terrazas al aire libre, volteando el grano una y otra vez.',
+    titulo: 'Clasificación y tueste',
+    foto: 'granos',
+    alt: 'Granos de café recién tostados',
+    texto: 'Separamos los granos por forma y tamaño para que tuesten parejo. En ese cuarto de hora se forman unas 800 sustancias de sabor y aroma.',
   },
   {
-    titulo: 'Tueste',
-    texto: 'Un cuarto de hora decisivo en el que se forman unas 800 sustancias responsables del sabor y el aroma.',
+    titulo: 'En tu taza',
+    foto: 'cata',
+    alt: 'Agua caliente vertida sobre café molido en una cata',
+    texto: 'Intenso aroma, acidez brillante, cuerpo balanceado y un ligero toque de chocolate.',
   },
 ] as const;
 
