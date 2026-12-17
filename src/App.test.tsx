@@ -1,0 +1,53 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { App } from './App';
+import { cafes } from './data/contenido';
+import { filtrarCafes } from './services/cafes';
+
+describe('filtrarCafes', () => {
+  it('devuelve todos los cafés con "todos"', () => {
+    expect(filtrarCafes('todos')).toHaveLength(13);
+  });
+
+  it('cada línea solo contiene cafés de esa línea y juntas suman el total', () => {
+    const lineas = ['region', 'casa', 'saborizado'] as const;
+    for (const l of lineas) expect(filtrarCafes(l).every((c) => c.linea === l)).toBe(true);
+    expect(lineas.reduce((n, l) => n + filtrarCafes(l).length, 0)).toBe(cafes.length);
+  });
+});
+
+describe('App', () => {
+  it('muestra el titular y las secciones principales', () => {
+    render(<App />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('cafés de especialidad');
+    for (const t of ['Trece cafés, un país', 'Del cafetal a tu taza', 'Visítanos']) {
+      expect(screen.getByRole('heading', { name: t })).toBeInTheDocument();
+    }
+  });
+
+  it('filtra los cafés por línea al pulsar el filtro', async () => {
+    render(<App />);
+    const lista = screen.getByRole('heading', { name: 'Trece cafés, un país' }).closest('section')!.querySelector('ul')!;
+    expect(within(lista).getAllByRole('listitem')).toHaveLength(13);
+
+    const boton = screen.getByRole('button', { name: /Blends de la casa/ });
+    await userEvent.click(boton);
+    expect(boton).toHaveAttribute('aria-pressed', 'true');
+    expect(within(lista).getAllByRole('listitem')).toHaveLength(4);
+  });
+
+  it('abre y cierra el menú móvil indicando su estado', async () => {
+    render(<App />);
+    const menu = screen.getByRole('button', { name: 'Menú' });
+    expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(menu);
+    expect(screen.getByRole('button', { name: 'Cerrar' })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('los enlaces externos que abren pestaña nueva no filtran window.opener', () => {
+    const { container } = render(<App />);
+    for (const a of container.querySelectorAll('a[target="_blank"]')) {
+      expect(a.getAttribute('rel')).toContain('noopener');
+    }
+  });
+});
