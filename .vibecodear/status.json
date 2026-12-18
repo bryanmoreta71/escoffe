@@ -111,8 +111,8 @@
   "env": [],
   "tests": {
     "command": "npm test",
-    "run": 8,
-    "passed": 8,
+    "run": 13,
+    "passed": 13,
     "failed": 0
   }
 }

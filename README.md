@@ -9,14 +9,20 @@ npm test         # tests (Vitest + Testing Library)
 npm run build    # producción en dist/
 ```
 
-## Decisiones de diseño (versión 2)
+## Decisiones de diseño (versión 3)
 
 - **Colores de EScoffee**, sacados del logo y los empaques: vino `#5a1424`, cereza `#8c1029`, granate `#7a1d33`,
   rosa `#ec6a7d` y el plateado de la bolsa `#f3eef0`.
 - **Tipografía:** Darker Grotesque para titulares grandes y Newsreader para el texto (Google Fonts).
 - **Movimiento al hacer scroll** (`src/components/movimiento.ts`): las fotos flotan a distintas velocidades
-  (parallax), se destapan al entrar en pantalla, la franja de regiones se desliza y en "El proceso" la foto fija cambia
-  con cada paso. Se desactiva todo con `prefers-reduced-motion`.
+  (parallax), se destapan al entrar en pantalla y la franja de regiones se desliza.
+- **Animaciones de café dibujadas en SVG** (sin librerías):
+  - Portada (`Taza.tsx`): taza vista desde arriba con arte latte que gira despacio, vapor y ondas en el café al pasar
+    el puntero o tocar.
+  - "Del cafetal a tu taza" (`Viaje.tsx`): escena fija que avanza con el scroll: la cereza cae de la rama, se abre en dos
+    semillas, se secan al sol, se tuestan (cambian de verde a marrón) y caen en una taza que se llena y echa vapor.
+  - Cifras de comercio directo que cuentan al aparecer (`Contador.tsx`).
+  - Todo se desactiva con `prefers-reduced-motion` (se muestra la lista de pasos sin animación).
 - **Cafés** en carrusel horizontal con filtro por línea.
 - **Fotos:** las originales de escoffee.com en WebP. Son de baja resolución (máx. ~520 px).
 - **Contenido:** textos reales del sitio actual en `src/data/contenido.ts`.

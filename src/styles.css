@@ -281,45 +281,6 @@ a {
   margin-top: 2rem;
   animation: aparece 1s 0.5s both;
 }
-.portada__fotos {
-  position: relative;
-  height: 22rem;
-  margin: 0 calc(var(--margen) * -1) 2.5rem;
-  order: -1;
-}
-.flota {
-  position: absolute;
-  will-change: transform;
-  animation: aparece 1.2s 0.2s both;
-}
-.flota img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.flota--1 {
-  top: 2rem;
-  left: 8%;
-  width: 52%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  overflow: hidden;
-}
-.flota--2 {
-  top: 0;
-  right: 6%;
-  width: 34%;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  border-radius: 999px 999px 0 0;
-}
-.flota--3 {
-  bottom: 0;
-  right: 26%;
-  width: 24%;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-}
 @keyframes sube {
   from {
     transform: translateY(0.6em);
@@ -331,30 +292,109 @@ a {
     opacity: 0;
   }
 }
+/* Taza de la portada */
+.taza {
+  position: relative;
+  width: min(100%, 34rem);
+  margin: 0 auto 2.5rem;
+  order: -1;
+  animation: aterriza 1.4s 0.15s var(--curva) both;
+}
+.taza__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.taza__giro {
+  animation: gira 70s linear infinite;
+}
+.taza__onda {
+  fill: none;
+  stroke: #f4e6d4;
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: onda 1.6s cubic-bezier(0.1, 0.6, 0.3, 1) forwards;
+}
+.taza__vapor {
+  position: absolute;
+  inset: -18% 0 auto;
+  width: 100%;
+  pointer-events: none;
+  filter: blur(6px);
+}
+.taza__vapor path,
+.viaje__vapor path,
+.viaje__humo path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-dasharray: 60 260;
+  animation: vapor 4.5s ease-in-out infinite;
+}
+.taza__vapor path {
+  stroke-width: 22;
+  opacity: 0.55;
+}
+.taza__vapor path:nth-child(2),
+.viaje__vapor path:nth-child(2),
+.viaje__humo path:nth-child(2) {
+  animation-delay: -1.5s;
+}
+.taza__vapor path:nth-child(3),
+.viaje__vapor path:nth-child(3),
+.viaje__humo path:nth-child(3) {
+  animation-delay: -3s;
+}
+@keyframes gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes onda {
+  from {
+    transform: scale(0.05);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@keyframes vapor {
+  from {
+    stroke-dashoffset: 320;
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes aterriza {
+  from {
+    opacity: 0;
+    transform: translateY(2rem) rotate(-25deg) scale(0.92);
+  }
+}
 @media (min-width: 62rem) {
   .portada {
+    grid-template-columns: 1fr minmax(0, 40rem);
+    align-items: center;
+    gap: 3rem;
     padding-bottom: 5rem;
   }
-  .portada__fotos {
-    position: absolute;
-    inset: 0 0 0 52%;
-    height: auto;
+  .taza {
+    order: 0;
+    width: 100%;
     margin: 0;
-  }
-  .flota--1 {
-    top: 24%;
-    left: 4%;
-    width: min(27vw, 26rem);
-  }
-  .flota--2 {
-    top: 11%;
-    right: 7%;
-    width: min(15vw, 15rem);
-  }
-  .flota--3 {
-    bottom: 8%;
-    right: 12%;
-    width: min(12vw, 12rem);
+    transform: translateX(6%);
   }
 }
 
@@ -589,103 +629,136 @@ a {
   margin: 2rem var(--margen) 0;
 }
 
-/* Proceso: la foto se queda fija y cambia con cada paso */
-.proceso {
+/* Viaje del grano: escena fija que avanza con el scroll */
+.viaje {
+  position: relative;
+  height: 520svh;
+  background: var(--plata);
+}
+.viaje__fijo {
+  position: sticky;
+  top: 0;
   display: grid;
-  background: var(--blanco);
+  grid-template-rows: auto 1fr;
+  height: 100svh;
+  padding: 2rem var(--margen);
+  overflow: hidden;
 }
-.proceso__media {
-  display: none;
+.viaje__texto {
+  position: relative;
+  z-index: 1;
 }
-.proceso__texto {
-  padding: clamp(5rem, 10vw, 8rem) var(--margen);
-}
-.proceso__texto h2 {
-  max-width: 8ch;
+.viaje__texto h2 {
+  font-size: clamp(2.4rem, 5vw, 4.6rem);
   color: var(--vino);
 }
-.proceso ol {
-  margin: 3rem 0 0;
+.viaje__etapas {
+  position: relative;
+  margin: 1.25rem 0 0;
   padding: 0;
   list-style: none;
-  counter-reset: paso;
+  min-height: 9.5rem;
 }
-.proceso li {
-  padding: 2.5rem 0;
-  border-top: 2px solid var(--plata);
-  counter-increment: paso;
+.viaje__etapas li {
+  position: absolute;
+  inset: 0 auto auto 0;
+  opacity: 0;
+  transform: translateY(0.8rem);
+  transition:
+    opacity 0.45s,
+    transform 0.6s var(--curva);
 }
-.proceso li::before {
-  content: counter(paso);
-  display: block;
-  margin-bottom: 0.75rem;
-  font: 900 4.5rem/0.7 var(--display);
+.viaje__etapas li[data-activa='true'] {
+  opacity: 1;
+  transform: none;
+}
+.viaje__etapas h3 {
+  font-size: clamp(2rem, 4vw, 3.2rem);
   color: var(--cereza);
 }
-.proceso li p {
-  margin-top: 0.75rem;
+.viaje__etapas p {
+  margin-top: 0.6rem;
+  max-width: 26em;
 }
-.proceso__movil {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  margin-bottom: 1.5rem;
+.viaje__barra {
+  height: 3px;
+  margin-top: 1rem;
+  background: rgb(90 20 36 / 0.15);
+  max-width: 24rem;
+}
+.viaje__barra span {
+  display: block;
+  height: 100%;
+  background: var(--cereza);
+  transform-origin: left;
+}
+.viaje__escena {
+  justify-self: center;
+  align-self: center;
+  width: auto;
+  height: 100%;
+  max-height: 34rem;
+  max-width: 100%;
+  overflow: visible;
+}
+.viaje__humo path {
+  stroke: #8f7f78;
+  stroke-width: 12;
+}
+.viaje__vapor path {
+  stroke: rgb(90 20 36 / 0.22);
+  stroke-width: 10;
+}
+.viaje__brasa {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: brasa 1.6s ease-in-out infinite alternate;
+}
+@keyframes brasa {
+  to {
+    transform: scale(1.12);
+  }
+}
+.viaje--quieto {
+  height: auto;
+  padding: clamp(5rem, 10vw, 8rem) var(--margen);
+}
+.viaje__lista {
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.viaje__lista li {
+  padding: 1.5rem 0;
+  border-top: 2px solid rgb(90 20 36 / 0.15);
+}
+.viaje__lista p {
+  margin-top: 0.5rem;
 }
 @media (min-width: 62rem) {
-  .proceso {
-    grid-template-columns: 1fr 1fr;
+  .viaje__fijo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-rows: 1fr;
+    align-items: center;
+    padding: 2rem var(--margen);
   }
-  .proceso__media {
-    position: sticky;
-    top: 0;
-    display: block;
-    height: 100svh;
-    overflow: hidden;
-    background: var(--vino);
-  }
-  .proceso__media img {
-    position: absolute;
-    inset: 0;
+  .viaje__escena {
+    height: auto;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0;
-    transform: scale(1.08);
-    transition:
-      opacity 0.8s var(--curva),
-      transform 1.4s var(--curva);
+    max-height: 86svh;
   }
-  .proceso__media img[data-activo='true'] {
-    opacity: 1;
-    transform: none;
+  .viaje__etapas {
+    min-height: 12rem;
   }
-  .proceso__contador {
-    position: absolute;
-    left: 2rem;
-    bottom: 1.5rem;
-    padding: 0.2rem 0.9rem 0.4rem;
-    border-radius: 999px;
-    background: var(--plata);
-    color: var(--vino);
-    font: 800 1.4rem/1 var(--display);
-  }
-  .proceso__movil {
-    display: none;
-  }
-  .proceso li {
-    min-height: 60svh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    opacity: 0.3;
-    transition: opacity 0.5s;
-  }
-  .proceso li[data-activo='true'] {
-    opacity: 1;
-  }
-  .proceso li h3 {
-    font-size: 3rem;
-  }
+}
+
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Comercio directo */

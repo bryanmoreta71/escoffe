@@ -34,35 +34,31 @@ export const lineas: readonly { id: Linea | 'todos'; nombre: string }[] = [
   { id: 'saborizado', nombre: 'Saborizados' },
 ];
 
-export const pasos = [
+/** Etapas del viaje del grano; `desde` es el punto del scroll (0 a 1) en que empieza cada una. */
+export const etapas = [
   {
-    titulo: 'Siembra',
-    foto: 'caficultor',
-    alt: 'Caficultor revisando plántulas de café',
-    texto: 'La semilla germina entre 45 y 50 días. A los brotes les dicen fósforos; cuando salen las primeras hojas, chapolas.',
+    titulo: 'La cereza',
+    desde: 0,
+    texto: 'Crece a 1.200 metros, bajo la sombra de árboles nativos. Se recoge a mano, una por una, cuando alcanza un rojo intenso.',
   },
   {
-    titulo: 'Cosecha a mano',
-    foto: 'cerezas',
-    alt: 'Canasta llena de cerezas de café maduras',
-    texto: 'Cada cereza se recoge una por una, solo cuando alcanza un rojo intenso. La pulpa vuelve a la tierra como abono.',
+    titulo: 'Dos semillas',
+    desde: 0.2,
+    texto: 'Dentro de cada cereza hay dos granos, planos por un lado y redondos por el otro. La pulpa vuelve a la tierra como abono.',
   },
   {
-    titulo: 'Reposo y secado al sol',
-    foto: 'artesanas',
-    alt: 'Artesanas del café junto a una cama de secado',
-    texto: 'El grano reposa 24 horas en agua fría de montaña y luego se seca al aire libre, de 15 días a más de un mes, volteándolo una y otra vez.',
+    titulo: 'Secado al sol',
+    desde: 0.4,
+    texto: 'El grano reposa 24 horas en agua fría de montaña y se seca al aire libre, de 15 días a más de un mes.',
   },
   {
-    titulo: 'Clasificación y tueste',
-    foto: 'granos',
-    alt: 'Granos de café recién tostados',
-    texto: 'Separamos los granos por forma y tamaño para que tuesten parejo. En ese cuarto de hora se forman unas 800 sustancias de sabor y aroma.',
+    titulo: 'Tueste',
+    desde: 0.56,
+    texto: 'Un cuarto de hora decisivo: ahí se forman unas 800 sustancias responsables del sabor y el aroma.',
   },
   {
     titulo: 'En tu taza',
-    foto: 'cata',
-    alt: 'Agua caliente vertida sobre café molido en una cata',
+    desde: 0.74,
     texto: 'Intenso aroma, acidez brillante, cuerpo balanceado y un ligero toque de chocolate.',
   },
 ] as const;

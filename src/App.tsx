@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { Contador } from './components/Contador';
 import { iniciarMovimiento } from './components/movimiento';
-import { cafes, contacto, cursos, lineas, pasos, type Linea } from './data/contenido';
+import { Taza } from './components/Taza';
+import { Viaje } from './components/Viaje';
+import { cafes, contacto, cursos, lineas, type Linea } from './data/contenido';
 import { filtrarCafes } from './services/cafes';
 
 const img = (nombre: string) => `/img/${nombre}.webp`;
@@ -78,17 +81,7 @@ function Portada() {
           </a>
         </div>
       </div>
-      <div className="portada__fotos">
-        <div className="flota flota--1" data-velocidad="0.1">
-          <img src={img('cerezas')} alt="Canasta llena de cerezas de café maduras" fetchPriority="high" />
-        </div>
-        <div className="flota flota--2" data-velocidad="-0.2">
-          <img src={img('latte')} alt="Taza de café con arte latte" />
-        </div>
-        <div className="flota flota--3" data-velocidad="0.32">
-          <img src={img('chemex')} alt="Café filtrado en una cafetera de vidrio" />
-        </div>
-      </div>
+      <Taza />
     </section>
   );
 }
@@ -208,49 +201,6 @@ function Cafes() {
   );
 }
 
-function Proceso() {
-  const [activo, setActivo] = useState(0);
-  const lista = useRef<HTMLOListElement>(null);
-
-  useEffect(() => {
-    const items = lista.current?.querySelectorAll('li');
-    if (!items || typeof IntersectionObserver === 'undefined') return;
-    const obs = new IntersectionObserver(
-      (entradas) => {
-        for (const e of entradas) if (e.isIntersecting) setActivo(Number((e.target as HTMLElement).dataset.i));
-      },
-      { rootMargin: '-45% 0px -45% 0px' },
-    );
-    items.forEach((li) => obs.observe(li));
-    return () => obs.disconnect();
-  }, []);
-
-  return (
-    <section id="proceso" className="proceso" aria-labelledby="proceso-titulo">
-      <div className="proceso__media" aria-hidden="true">
-        {pasos.map((p, i) => (
-          <img key={p.titulo} src={img(p.foto)} alt="" loading="lazy" data-activo={i === activo} />
-        ))}
-        <span className="proceso__contador">
-          {activo + 1}/{pasos.length}
-        </span>
-      </div>
-      <div className="proceso__texto">
-        <h2 id="proceso-titulo">Del cafetal a tu taza</h2>
-        <ol ref={lista}>
-          {pasos.map((p, i) => (
-            <li key={p.titulo} data-i={i} data-activo={i === activo}>
-              <img className="proceso__movil" src={img(p.foto)} alt={p.alt} loading="lazy" />
-              <h3>{p.titulo}</h3>
-              <p>{p.texto}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
 function Comercio() {
   return (
     <section id="comercio" className="comercio" aria-labelledby="comercio-titulo">
@@ -263,15 +213,21 @@ function Comercio() {
       </div>
       <dl className="cifras">
         <div className="revela">
-          <dt>+5&nbsp;%</dt>
+          <dt>
+            <Contador hasta={5} antes="+" despues=" %" />
+          </dt>
           <dd>como mínimo sobre el precio habitual, pagado al productor o a su cooperativa.</dd>
         </div>
         <div className="revela">
-          <dt>3</dt>
+          <dt>
+            <Contador hasta={3} />
+          </dt>
           <dd>visitas a cada finca por temporada: antes, durante y después de la cosecha.</dd>
         </div>
         <div className="revela">
-          <dt>1.000.000</dt>
+          <dt>
+            <Contador hasta={1000000} />
+          </dt>
           <dd>de árboles plantados en 2030: la meta junto a la Fundación Redevahu.</dd>
         </div>
       </dl>
@@ -403,7 +359,7 @@ export function App() {
         <Historia />
         <Equipo />
         <Cafes />
-        <Proceso />
+        <Viaje />
         <Comercio />
         <Educare />
         <ColdBrew />
