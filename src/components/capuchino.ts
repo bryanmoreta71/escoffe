@@ -1,5 +1,6 @@
-// Dibuja la superficie de un capuchino visto desde arriba en un lienzo de n×n: crema atigrada, halo de
-// espuma junto a la porcelana y un corazón de leche en capas, con microespuma. Siempre igual (semilla fija).
+// Superficie de un capuchino visto desde arriba, dibujada en un lienzo de n×n: crema caramelo con pecas,
+// borde oscuro junto a la porcelana y un tulipán en capas (como el de un barista), con bordes irregulares
+// gracias a una deformación con ruido. Siempre sale igual (semilla fija).
 
 function aleatorio(semilla: number) {
   return () => {
@@ -10,21 +11,22 @@ function aleatorio(semilla: number) {
   };
 }
 
-/** Corazón de latte art: la curva clásica, algo más ancha arriba, con la punta del "pull-through". */
-function corazon(cx: number, cy: number, sx: number, sy: number): Path2D {
-  const p = new Path2D();
-  for (let i = 0; i <= 160; i++) {
-    const t = (i / 160) * Math.PI * 2;
-    const x = 16 * Math.sin(t) ** 3;
-    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-    const ancho = 1 + 0.06 * Math.max(0, y / 12); // lóbulos un poco más llenos, como al verter
-    const px = cx + x * sx * ancho;
-    const py = cy - y * sy;
-    if (i === 0) p.moveTo(px, py);
-    else p.lineTo(px, py);
-  }
-  p.closePath();
-  return p;
+/** Ruido suave (value noise) en [0, 1]. */
+function ruido(semilla: number) {
+  const h = (i: number, j: number) => {
+    const s = Math.sin(i * 127.1 + j * 311.7 + semilla * 74.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  const suave = (t: number) => t * t * (3 - 2 * t);
+  return (x: number, y: number) => {
+    const i = Math.floor(x);
+    const j = Math.floor(y);
+    const fx = suave(x - i);
+    const fy = suave(y - j);
+    const a = h(i, j) + (h(i + 1, j) - h(i, j)) * fx;
+    const b = h(i, j + 1) + (h(i + 1, j + 1) - h(i, j + 1)) * fx;
+    return a + (b - a) * fy;
+  };
 }
 
 function punto(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, alfa: number) {
@@ -35,127 +37,200 @@ function punto(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, c
   ctx.fillRect(x - r, y - r, r * 2, r * 2);
 }
 
+/** Media luna con las puntas hacia arriba: una "ala" del tulipán. */
+function ala(y: number, w: number, h: number, t: number): Path2D {
+  const p = new Path2D();
+  p.moveTo(-w, y - h * 0.5);
+  p.bezierCurveTo(-w * 1.02, y + h * 1.05, w * 1.02, y + h * 1.05, w, y - h * 0.5);
+  p.bezierCurveTo(w * 0.98, y - h * 0.62, w * 0.86, y - h * 0.66, w * 0.8, y - h * 0.58);
+  p.bezierCurveTo(w * 0.76, y + h - t, -w * 0.76, y + h - t, -w * 0.8, y - h * 0.58);
+  p.bezierCurveTo(-w * 0.86, y - h * 0.66, -w * 0.98, y - h * 0.62, -w, y - h * 0.5);
+  p.closePath();
+  return p;
+}
+
+function corazon(cx: number, cy: number, s: number): Path2D {
+  const p = new Path2D();
+  for (let i = 0; i <= 80; i++) {
+    const t = (i / 80) * Math.PI * 2;
+    const x = 16 * Math.sin(t) ** 3;
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    if (i === 0) p.moveTo(cx + x * s, cy - y * s);
+    else p.lineTo(cx + x * s, cy - y * s);
+  }
+  p.closePath();
+  return p;
+}
+
 export function dibujarCapuchino(ctx: CanvasRenderingContext2D, n: number) {
   const azar = aleatorio(2003);
   const c = n / 2;
   const R = n / 2;
   const k = n / 360;
-  const desenfocar = (px: number) => {
-    if ('filter' in ctx) ctx.filter = px > 0 ? `blur(${px * k}px)` : 'none';
+  const desenfocar = (destino: CanvasRenderingContext2D, px: number) => {
+    if ('filter' in destino) destino.filter = px > 0 ? `blur(${px * k}px)` : 'none';
   };
-  const enTaza = () => {
+  const enTaza = (max = 0.98) => {
     const a = azar() * Math.PI * 2;
-    const r = Math.sqrt(azar()) * R * 0.97;
+    const r = Math.sqrt(azar()) * R * max;
     return [c + Math.cos(a) * r, c + Math.sin(a) * r] as const;
   };
 
-  // crema: más clara en el centro, tostada hacia la porcelana
-  let g = ctx.createRadialGradient(c * 0.95, c * 0.92, 0, c, c, R);
-  g.addColorStop(0, '#ad6f42');
-  g.addColorStop(0.5, '#935733');
-  g.addColorStop(0.8, '#713e20');
-  g.addColorStop(0.94, '#5b2d16');
-  g.addColorStop(1, '#4a2312');
+  // 1. crema color caramelo, más clara donde cayó la leche y tostada hacia la porcelana
+  let g = ctx.createRadialGradient(c - 4 * k, c - 2 * k, 0, c, c, R);
+  g.addColorStop(0, '#d8aa78');
+  g.addColorStop(0.42, '#c48b56');
+  g.addColorStop(0.72, '#ad6e3b');
+  g.addColorStop(0.9, '#93552a');
+  g.addColorStop(1, '#6f3a1a');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, n, n);
-
-  // atigrado de la crema
-  for (let i = 0; i < 1100; i++) {
+  for (let i = 0; i < 900; i++) {
     const [x, y] = enTaza();
-    const r = (2 + azar() * 11) * k;
-    if (azar() < 0.55) punto(ctx, x, y, r, '62,26,10', 0.05 + azar() * 0.1);
-    else punto(ctx, x, y, r, '206,146,92', 0.04 + azar() * 0.08);
+    const r = (3 + azar() * 14) * k;
+    if (azar() < 0.5) punto(ctx, x, y, r, '120,58,22', 0.05 + azar() * 0.09);
+    else punto(ctx, x, y, r, '232,190,140', 0.05 + azar() * 0.09);
   }
-
-  // halo de espuma donde el líquido toca la porcelana
-  g = ctx.createRadialGradient(c, c, R * 0.8, c, c, R);
-  g.addColorStop(0, 'rgba(238,218,192,0)');
-  g.addColorStop(0.55, 'rgba(238,218,192,0.28)');
-  g.addColorStop(0.84, 'rgba(244,228,206,0.72)');
-  g.addColorStop(0.95, 'rgba(226,200,168,0.7)');
-  g.addColorStop(1, 'rgba(170,120,80,0.6)');
+  // borde: anillo oscuro y una línea clara de espuma pegada a la taza
+  g = ctx.createRadialGradient(c, c, R * 0.84, c, c, R);
+  g.addColorStop(0, 'rgba(100,48,18,0)');
+  g.addColorStop(0.7, 'rgba(100,48,18,0.32)');
+  g.addColorStop(0.9, 'rgba(120,60,26,0.25)');
+  g.addColorStop(1, 'rgba(236,206,170,0.75)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, n, n);
-  for (let i = 0; i < 260; i++) {
-    const a = azar() * Math.PI * 2;
-    const r = R * (0.83 + azar() * 0.07);
-    punto(ctx, c + Math.cos(a) * r, c + Math.sin(a) * r, (4 + azar() * 9) * k, azar() < 0.5 ? '120,70,38' : '250,238,220', 0.12 + azar() * 0.15);
+
+  // 2. el tulipán, en una capa aparte para deformarlo luego
+  const capa = document.createElement('canvas');
+  capa.width = capa.height = n;
+  const d = capa.getContext('2d')!;
+  d.translate(c - 6 * k, c + 2 * k);
+  d.rotate(-0.17);
+  d.scale(k, k);
+
+  const formas: Path2D[] = [];
+  // gran banda en U que abraza el dibujo por abajo
+  const u = new Path2D();
+  u.moveTo(-128, -30);
+  u.bezierCurveTo(-136, 176, 136, 176, 126, -36);
+  u.bezierCurveTo(122, -50, 100, -50, 98, -32);
+  u.bezierCurveTo(104, 122, -104, 126, -98, -26);
+  u.bezierCurveTo(-100, -42, -122, -44, -128, -30);
+  u.closePath();
+  formas.push(u);
+  // cuatro alas, cada una más pequeña y algo torcida: a mano nunca salen iguales
+  const alas: [number, number, number, number, number, number][] = [
+    [46, 92, 42, 35, 2, 0.02],
+    [17, 75, 36, 30, -3, -0.03],
+    [-10, 58, 30, 25, 2, 0.04],
+    [-34, 42, 25, 21, -1, -0.02],
+  ];
+  for (const [y, w, h, t, dx, giro] of alas) {
+    const m = new DOMMatrix().translate(dx, 0).rotate((giro * 180) / Math.PI);
+    const p = new Path2D();
+    p.addPath(ala(y, w, h, t), m);
+    formas.push(p);
   }
+  formas.push(corazon(1, -62, 1.85));
 
-  // corazón
-  const cy = c - 14 * k;
-  const forma = corazon(c, cy, 6.9 * k, 7.4 * k);
-  desenfocar(4);
-  ctx.fillStyle = 'rgba(206,160,115,0.75)'; // borde cálido donde la leche se hunde en la crema
-  ctx.save();
-  ctx.translate(c, cy);
-  ctx.scale(1.05, 1.05);
-  ctx.translate(-c, -cy);
-  ctx.fill(forma);
-  ctx.restore();
-  desenfocar(1);
-  g = ctx.createRadialGradient(c - 10 * k, cy - 20 * k, 0, c, cy, 130 * k);
-  g.addColorStop(0, '#fdf9f2');
-  g.addColorStop(0.55, '#f6ecde');
-  g.addColorStop(0.9, '#ead8c0');
-  g.addColorStop(1, '#dcc2a2');
-  ctx.fillStyle = g;
-  ctx.fill(forma);
-
-  // capas del vertido: anillos tenues de crema dentro del corazón
-  desenfocar(2.2);
-  for (const [esc, dy, alfa] of [
-    [0.8, 12, 0.17],
-    [0.62, 24, 0.14],
-    [0.45, 34, 0.11],
+  desenfocar(d, 3.5); // bordes oscuros donde la leche empuja la crema
+  d.strokeStyle = 'rgba(112,54,22,0.55)';
+  d.lineWidth = 6;
+  for (const f of formas) d.stroke(f);
+  desenfocar(d, 1);
+  g = d.createRadialGradient(0, 10, 0, 0, 10, 150);
+  g.addColorStop(0, '#fdfaf4');
+  g.addColorStop(0.6, '#f6ede0');
+  g.addColorStop(1, '#ead9c2');
+  d.fillStyle = g;
+  for (const f of formas) d.fill(f);
+  // ondas finas de crema que quedan en la leche al mover la jarra
+  desenfocar(d, 1.2);
+  d.strokeStyle = 'rgba(170,110,62,0.3)';
+  d.lineWidth = 1.6;
+  for (const [y, w, h, t, dx] of alas) {
+    d.beginPath();
+    d.moveTo(-w * 0.86 + dx, y - h * 0.3);
+    d.bezierCurveTo(-w * 0.8 + dx, y + h * 0.9 - t * 0.3, w * 0.8 + dx, y + h * 0.9 - t * 0.3, w * 0.86 + dx, y - h * 0.3);
+    d.stroke();
+  }
+  // el corte final: la jarra atraviesa todo de arriba abajo y deja una línea de crema
+  desenfocar(d, 1.1);
+  d.strokeStyle = 'rgba(176,112,64,0.95)';
+  d.lineCap = 'round';
+  for (const [ancho, y0, y1] of [
+    [3.4, -96, 60],
+    [2.6, 60, 118],
+    [1.5, 118, 132],
   ] as const) {
-    const capa = corazon(c, cy + dy * k, 6.9 * k * esc, 7.4 * k * esc);
-    ctx.strokeStyle = `rgba(150,92,52,${alfa})`;
-    ctx.lineWidth = 3 * k;
-    ctx.stroke(capa);
+    d.lineWidth = ancho;
+    d.beginPath();
+    d.moveTo(1 + y0 * 0.015, y0);
+    d.quadraticCurveTo(3, (y0 + y1) / 2, 1 + y1 * 0.015, y1);
+    d.stroke();
   }
-  // el corte final del vertido, de la muesca a la punta
-  ctx.strokeStyle = 'rgba(146,88,50,0.2)';
-  ctx.lineWidth = 2.2 * k;
-  ctx.beginPath();
-  ctx.moveTo(c, cy - 30 * k);
-  ctx.quadraticCurveTo(c + 3 * k, cy + 50 * k, c, cy + 128 * k);
-  ctx.stroke();
-  desenfocar(0);
+  desenfocar(d, 0);
 
-  // microespuma: burbujitas dentro del corazón y poros en la crema
-  for (let i = 0; i < 5200; i++) {
-    const [x, y] = enTaza();
-    const leche = ctx.isPointInPath(forma, x, y);
-    const r = (0.4 + azar() * 0.9) * k;
-    ctx.fillStyle = leche
-      ? azar() < 0.6
-        ? 'rgba(255,255,255,0.35)'
-        : 'rgba(170,128,92,0.12)'
-      : azar() < 0.7
-        ? 'rgba(40,16,6,0.16)'
-        : 'rgba(220,170,120,0.14)';
+  // 3. deformación con ruido: nada de bordes perfectos
+  const fuente = d.getImageData(0, 0, n, n);
+  const destino = d.createImageData(n, n);
+  const r1 = ruido(1);
+  const r2 = ruido(2);
+  const escala = 26 * k;
+  const amplitud = 5.5 * k;
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const nx = r1(x / escala, y / escala) * 0.7 + r1(x / (escala / 3), y / (escala / 3)) * 0.3 - 0.5;
+      const ny = r2(x / escala, y / escala) * 0.7 + r2(x / (escala / 3), y / (escala / 3)) * 0.3 - 0.5;
+      const sx = Math.min(n - 1.001, Math.max(0, x + nx * 2 * amplitud));
+      const sy = Math.min(n - 1.001, Math.max(0, y + ny * 2 * amplitud));
+      const i = sx | 0;
+      const j = sy | 0;
+      const fx = sx - i;
+      const fy = sy - j;
+      const o = (y * n + x) * 4;
+      const q = (j * n + i) * 4;
+      const r = n * 4;
+      const f = fuente.data;
+      for (let ch = 0; ch < 4; ch++) {
+        const a = f[q + ch]! + (f[q + 4 + ch]! - f[q + ch]!) * fx;
+        const b = f[q + r + ch]! + (f[q + r + 4 + ch]! - f[q + r + ch]!) * fx;
+        destino.data[o + ch] = a + (b - a) * fy;
+      }
+    }
+  d.setTransform(1, 0, 0, 1, 0, 0);
+  d.putImageData(destino, 0, 0);
+  desenfocar(ctx, 0.5);
+  ctx.drawImage(capa, 0, 0);
+  desenfocar(ctx, 0);
+
+  // 4. pecas de la crema (no sobre la leche) y microespuma
+  const alfa = destino.data;
+  const leche = (x: number, y: number) => alfa[((Math.round(y) * n + Math.round(x)) * 4 + 3) | 0]! > 120;
+  for (let i = 0; i < 4200; i++) {
+    const [x, y] = enTaza(0.97);
+    const sobreLeche = leche(x, y);
+    const r = (0.35 + azar() * 0.9) * k;
+    if (sobreLeche) ctx.fillStyle = azar() < 0.75 ? 'rgba(255,255,255,0.4)' : 'rgba(180,135,95,0.12)';
+    else ctx.fillStyle = azar() < 0.75 ? `rgba(88,40,14,${0.25 + azar() * 0.35})` : 'rgba(240,205,160,0.25)';
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
   }
-  // unas pocas burbujas grandes cerca del borde
-  for (let i = 0; i < 26; i++) {
+  // burbujas sueltas junto al borde
+  for (let i = 0; i < 18; i++) {
     const a = azar() * Math.PI * 2;
-    const rr = R * (0.72 + azar() * 0.2);
+    const rr = R * (0.8 + azar() * 0.14);
     const x = c + Math.cos(a) * rr;
     const y = c + Math.sin(a) * rr;
-    const r = (1.4 + azar() * 2.4) * k;
-    ctx.fillStyle = 'rgba(255,244,228,0.28)';
+    const r = (1.2 + azar() * 1.8) * k;
+    ctx.fillStyle = 'rgba(250,230,200,0.3)';
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(90,45,20,0.25)';
-    ctx.lineWidth = 0.6 * k;
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
     ctx.beginPath();
-    ctx.arc(x - r * 0.35, y - r * 0.35, r * 0.3, 0, Math.PI * 2);
+    ctx.arc(x - r * 0.35, y - r * 0.35, r * 0.32, 0, Math.PI * 2);
     ctx.fill();
   }
 }

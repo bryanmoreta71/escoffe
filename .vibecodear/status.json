@@ -1,9 +1,9 @@
 {
   "format": "vibecodear/status",
   "formatVersion": 1,
-  "updatedAt": "2026-12-18T04:10:00Z",
+  "updatedAt": "2026-12-18T05:00:00Z",
   "agent": "Claude Code",
-  "summary": "Web pública de EScoffee v4: todo el contenido de la web actual rehecho (Cold Brew en portada, categorías, 24 productos en cartas automáticas con filtro, variedad, semillas del café, contacto, sostenibilidad, pie con 4 columnas), selector ES/EN, menú de barritas, buscador y WhatsApp flotante. Imágenes HD del cliente. Sin backend. Capuchino interactivo: se revuelve con un palito mediante una simulación de fluido.",
+  "summary": "Web pública de EScoffee v4: todo el contenido de la web actual rehecho (Cold Brew en portada, categorías, 24 productos en cartas automáticas con filtro, variedad, semillas del café, contacto, sostenibilidad, pie con 4 columnas), selector ES/EN, menú de barritas, buscador y WhatsApp flotante. Imágenes HD del cliente. Sin backend. Capuchino interactivo: se revuelve con una cuchara que se levanta del plato mediante una simulación de fluido.",
   "tasks": [
     {
       "id": "T-001",
