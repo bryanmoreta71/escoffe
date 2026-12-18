@@ -41,7 +41,7 @@ describe('App', () => {
 
   it('filtra los cafés por línea al pulsar el filtro', async () => {
     render(<App />);
-    const lista = screen.getByRole('heading', { name: 'Trece cafés, un mapa del Ecuador' }).closest('section')!.querySelector('ul')!;
+    const lista = screen.getByRole('heading', { name: 'Trece cafés, un mapa del Ecuador' }).closest('section')!.querySelector<HTMLElement>('ul.carrusel')!;
     expect(within(lista).getAllByRole('listitem')).toHaveLength(13);
 
     const boton = screen.getByRole('button', { name: /Blends de la casa/ });

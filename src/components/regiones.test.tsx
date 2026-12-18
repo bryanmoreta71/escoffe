@@ -1,27 +1,27 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Regiones, regiones, rotar } from './Regiones';
+import { Regiones, regiones, siguiente } from './Regiones';
 
 describe('Vitrina de regiones', () => {
-  it('rotar da la vuelta en ambos sentidos', () => {
-    expect(rotar(7, 1)).toBe(0);
-    expect(rotar(0, -1)).toBe(regiones.length - 1);
-    expect(rotar(2, 1)).toBe(3);
+  it('avanza una carta y vuelve al principio al llegar al final', () => {
+    expect(siguiente(0, 300, 1500)).toBe(300);
+    expect(siguiente(1400, 300, 1500)).toBe(1500);
+    expect(siguiente(1500, 300, 1500)).toBe(0);
   });
 
-  it('muestra una región a la vez y cambia al elegir otra', () => {
+  it('muestra una carta por cada café de región con su enlace de compra', () => {
     render(<Regiones img={(n) => `/img/${n}.webp`} />);
     expect(regiones).toHaveLength(8);
-    expect(screen.getByRole('heading', { name: 'Ecuador' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Galápagos' }));
-    expect(screen.getByRole('button', { name: 'Galápagos' })).toHaveAttribute('aria-current', 'true');
-    expect(screen.getByRole('heading', { name: 'Galápagos' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Ecuador' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 4 })).toHaveLength(8);
+    expect(screen.getByRole('link', { name: /Comprar café Galápagos/ })).toBeInTheDocument();
   });
 
-  it('se puede pausar el paso automático', () => {
-    render(<Regiones img={(n) => `/img/${n}.webp`} />);
+  it('pausar y reanudar cambia el estado del carrusel', () => {
+    const { container } = render(<Regiones img={(n) => `/img/${n}.webp`} />);
+    const vitrina = container.querySelector('.vitrina')!;
     fireEvent.click(screen.getByRole('button', { name: 'Pausar el paso automático' }));
-    expect(screen.getByRole('button', { name: 'Reanudar el paso automático' })).toBeInTheDocument();
+    expect(vitrina).toHaveAttribute('data-detenido', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Reanudar el paso automático' }));
+    expect(screen.getByRole('button', { name: 'Pausar el paso automático' })).toBeInTheDocument();
   });
 });

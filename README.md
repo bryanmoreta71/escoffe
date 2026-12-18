@@ -22,11 +22,12 @@ npm run build    # producción en dist/
   - "Del cafetal a tu taza" (`Viaje.tsx`): escena fija que avanza con el scroll: la cereza cae de la rama, se abre en dos
     semillas, se secan al sol, se tuestan (cambian de verde a marrón) y caen en una taza que se llena y echa vapor.
   - Cifras de comercio directo que cuentan al aparecer (`Contador.tsx`).
-  - Vitrina de regiones (`Regiones.tsx` + `Paisajes.tsx`): los 8 cafés de región pasan solos, cada uno con su
-    paisaje animado (la Mitad del Mundo, el volcán Imbabura con su llama, la selva con el tucán, la playa manabita,
-    la guitarra de Loja, la tortuga de Galápagos, el pueblo de Zaruma y el cerro Mandango). Las capas se deslizan a
-    distinta velocidad al cambiar. Se pausa con el puntero encima, con el foco dentro, fuera de pantalla y con el
-    botón de pausa; con movimiento reducido no avanza sola.
+  - Vitrina de regiones (`Regiones.tsx` + `Paisajes.tsx`): los 8 cafés de región en una fila de cartas que avanza
+    sola cada 3,6 s. Cada carta tiene su paisaje ilustrado y animado (la Mitad del Mundo, el volcán Imbabura con su
+    llama, la selva con el tucán, la playa manabita, la guitarra de Loja, la tortuga de Galápagos, el pueblo de Zaruma
+    y el cerro Mandango) con el empaque recortado apoyado en el suelo. Al pasar el puntero, las capas del paisaje
+    hacen paralaje. Se pausa con el botón, con el puntero o el foco sobre las cartas y fuera de pantalla; con
+    movimiento reducido no avanza sola. Los empaques recortados (`bolsa-*-sola.webp`) se generaron de los originales.
   - Todo se desactiva con `prefers-reduced-motion` (se muestra la lista de pasos sin animación).
 - **Cafés** en carrusel horizontal con filtro por línea.
 - **Fotos:** las originales de escoffee.com en WebP. Son de baja resolución (máx. ~520 px).

@@ -1,7 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react';
 
-// Paisajes ilustrados de cada región (viewBox 1600x900). Cada <Capa> se desplaza
-// según su profundidad `p` al cambiar de diapositiva; las clases animan detalles.
+// Paisajes ilustrados de cada región, en un lienzo de 800x800. El empaque se apoya
+// sobre el suelo en y≈745 (lo dibuja Regiones). Cada <Capa> tiene una profundidad `p`
+// para el paralaje al mover el puntero; las clases animan los detalles (styles.css).
 
 function Capa({ p, children }: { p: number; children: ReactNode }) {
   return (
@@ -11,74 +12,177 @@ function Capa({ p, children }: { p: number; children: ReactNode }) {
   );
 }
 
-/** Repite un elemento con retrasos y posiciones distintas para las partículas. */
+/** Repite un elemento con retrasos y posiciones distintas (hojas, notas, chispas...). */
 function Particulas({ n, x0, x1, y, clase, children }: { n: number; x0: number; x1: number; y: number; clase: string; children: ReactNode }) {
   return (
     <>
-      {Array.from({ length: n }, (_, i) => {
-        const x = x0 + ((x1 - x0) * ((i * 0.618) % 1));
-        const dy = ((i * 37) % 90) - 45;
-        return (
-          <g key={i} transform={`translate(${Math.round(x)} ${y + dy})`}>
-            <g className={clase} style={{ animationDelay: `${(-i * 1.37).toFixed(2)}s`, animationDuration: `${6 + (i % 4) * 1.5}s` }}>
-              {children}
-            </g>
+      {Array.from({ length: n }, (_, i) => (
+        <g key={i} transform={`translate(${Math.round(x0 + (x1 - x0) * ((i * 0.618) % 1))} ${y + ((i * 37) % 80) - 40})`}>
+          <g className={clase} style={{ animationDelay: `${(-i * 1.37).toFixed(2)}s`, animationDuration: `${6 + (i % 4) * 1.5}s` }}>
+            {children}
           </g>
-        );
-      })}
+        </g>
+      ))}
     </>
   );
 }
 
-function Cielo({ id, de, a }: { id: string; de: string; a: string }) {
+/** Degradado vertical de varias paradas, repartidas a partes iguales. */
+function Vertical({ id, colores }: { id: string; colores: string[] }) {
+  return (
+    <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+      {colores.map((c, i) => (
+        <stop key={i} offset={i / (colores.length - 1)} stopColor={c} />
+      ))}
+    </linearGradient>
+  );
+}
+
+function Sol({ id, x, y, r, color, halo }: { id: string; x: number; y: number; r: number; color: string; halo: string }) {
+  return (
+    <>
+      <defs>
+        <radialGradient id={id}>
+          <stop offset="0" stopColor={halo} stopOpacity="0.85" />
+          <stop offset="0.35" stopColor={halo} stopOpacity="0.35" />
+          <stop offset="1" stopColor={halo} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle className="late" cx={x} cy={y} r={r * 4} fill={`url(#${id})`} />
+      <circle cx={x} cy={y} r={r} fill={color} />
+    </>
+  );
+}
+
+/** Bruma horizontal que funde las capas lejanas con el cielo. */
+function Bruma({ id, y, alto, color }: { id: string; y: number; alto: number; color: string }) {
   return (
     <>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={de} />
-          <stop offset="1" stopColor={a} />
+          <stop offset="0" stopColor={color} stopOpacity="0" />
+          <stop offset="0.6" stopColor={color} stopOpacity="0.7" />
+          <stop offset="1" stopColor={color} stopOpacity="0" />
         </linearGradient>
       </defs>
-      <rect width="1600" height="900" fill={`url(#${id})`} />
+      <rect className="neblina" x="-100" y={y} width="1000" height={alto} fill={`url(#${id})`} />
     </>
   );
 }
 
-function Nube({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+function Nube({ x, y, s = 1, color = '#fff' }: { x: number; y: number; s?: number; color?: string }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <g className="nube">
-        <ellipse cx="0" cy="0" rx="90" ry="30" fill="#fff" opacity="0.85" />
-        <ellipse cx="-40" cy="-18" rx="50" ry="34" fill="#fff" opacity="0.85" />
-        <ellipse cx="30" cy="-24" rx="56" ry="40" fill="#fff" opacity="0.85" />
+      <g className="nube" fill={color}>
+        <ellipse cx="0" cy="0" rx="80" ry="22" opacity="0.9" />
+        <ellipse cx="-34" cy="-14" rx="42" ry="28" opacity="0.9" />
+        <ellipse cx="26" cy="-20" rx="48" ry="34" opacity="0.95" />
+        <ellipse cx="20" cy="-4" rx="70" ry="16" fill="#000" opacity="0.05" />
+      </g>
+    </g>
+  );
+}
+
+/** Rama de cafeto con hojas brillantes y cerezas maduras. */
+function Cafeto({ x, y, s = 1, giro = 0 }: { x: number; y: number; s?: number; giro?: number }) {
+  const hoja = (hx: number, hy: number, r: number, k: number) => (
+    <g key={k} transform={`translate(${hx} ${hy}) rotate(${r})`}>
+      <path d="M0 0 C18 -16 56 -16 78 0 C56 16 18 16 0 0Z" fill={k % 2 ? '#2f6b3a' : '#3b7d45'} />
+      <path d="M0 0 C26 -2 52 -2 78 0" stroke="#a9cf8f" strokeWidth="1.5" opacity="0.6" fill="none" />
+      <path d="M6 -3 C24 -11 48 -11 66 -4" stroke="#fff" strokeWidth="2" opacity="0.18" fill="none" />
+    </g>
+  );
+  const cereza = (cx: number, cy: number, k: number) => (
+    <g key={`c${k}`}>
+      <circle cx={cx} cy={cy} r="10" fill="url(#cerezaCafe)" />
+      <circle cx={cx - 3} cy={cy - 4} r="2.5" fill="#fff" opacity="0.6" />
+    </g>
+  );
+  const hojas: [number, number, number][] = [
+    [40, -6, -40],
+    [40, -6, 30],
+    [110, -18, -50],
+    [110, -18, 35],
+    [180, -22, -35],
+    [180, -22, 40],
+    [228, -20, -10],
+  ];
+  const cerezas: [number, number][] = [
+    [70, 2],
+    [82, -4],
+    [76, 12],
+    [146, -10],
+    [158, -16],
+    [152, 0],
+  ];
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${giro}) scale(${s})`}>
+      <g className="viento-suave">
+        <defs>
+          <radialGradient id="cerezaCafe" cx="35%" cy="35%" r="70%">
+            <stop offset="0" stopColor="#ef4b5f" />
+            <stop offset="0.6" stopColor="#a5132f" />
+            <stop offset="1" stopColor="#5a0d1c" />
+          </radialGradient>
+        </defs>
+        <path d="M0 0 C60 -10 140 -30 230 -20" stroke="#5b3a22" strokeWidth="6" fill="none" strokeLinecap="round" />
+        {hojas.map(([hx, hy, r], k) => hoja(hx, hy, r, k))}
+        {cerezas.map(([cx, cy], k) => cereza(cx, cy, k))}
       </g>
     </g>
   );
 }
 
 function Ecuador() {
+  const estrellas: [number, number][] = [
+    [90, 80],
+    [210, 40],
+    [330, 120],
+    [520, 60],
+    [690, 110],
+    [760, 30],
+  ];
   return (
     <>
-      <Cielo id="cEcu" de="#4a0f1e" a="#f4a582" />
-      <Capa p={0.2}>
-        <circle className="late" cx="900" cy="590" r="170" fill="#ffd9a0" opacity="0.35" />
-        <circle cx="900" cy="590" r="120" fill="#ffe7bd" />
+      <defs>
+        <Vertical id="ecuCielo" colores={['#3a0c1a', '#8c1f3a', '#e0705f', '#ffcf9a']} />
+        <Vertical id="ecuLejos" colores={['#d58a86', '#b8606c']} />
+        <Vertical id="ecuMedio" colores={['#9a3448', '#6e1c31']} />
+        <Vertical id="ecuSuelo" colores={['#5a1424', '#2e0b14']} />
+      </defs>
+      <rect width="800" height="800" fill="url(#ecuCielo)" />
+      <Capa p={0.15}>
+        <g fill="#ffe6c4">
+          {estrellas.map(([x, y]) => (
+            <circle key={x} className="titila" cx={x} cy={y} r="1.8" />
+          ))}
+        </g>
+        <Sol id="ecuSol" x={330} y={470} r={62} color="#ffe2b0" halo="#ffbe7a" />
       </Capa>
-      <Capa p={0.4}>
-        <path d="M0 600 L120 520 L220 560 L360 430 L470 520 L560 480 L700 560 L820 470 L930 540 L1060 400 L1180 520 L1300 470 L1440 540 L1600 480 V900 H0Z" fill="#b8475c" />
+      <Capa p={0.3}>
+        <path d="M0 480 L80 430 L150 455 L240 400 L320 450 L400 420 L470 470 L600 300 Q612 290 624 300 L760 470 L800 450 V560 H0Z" fill="url(#ecuLejos)" />
+        <path d="M600 300 Q612 290 624 300 L653 336 L640 330 L628 344 L614 330 L600 340 L586 332 L572 336Z" fill="#fff4ea" />
+        <path d="M624 300 L760 470 L700 470 L640 380 L628 344Z" fill="#7a1d33" opacity="0.25" />
+        <Bruma id="ecuBruma" y={430} alto={110} color="#f6b28c" />
       </Capa>
-      <Capa p={0.7}>
-        <path d="M0 690 L180 610 L320 660 L480 570 L640 670 L820 610 L1000 690 L1180 600 L1380 670 L1600 610 V900H0Z" fill="#7a1d33" />
+      <Capa p={0.55}>
+        <path d="M0 560 L90 500 L170 530 L260 470 L360 540 L450 500 L560 560 L660 490 L800 540 V640 H0Z" fill="url(#ecuMedio)" />
+        <path d="M260 470 L360 540 L300 540 Z M660 490 L800 540 L720 540Z" fill="#2e0b14" opacity="0.25" />
+        <g transform="translate(120 520)">
+          <path d="M-14 0 L-10 -78 L10 -78 L14 0Z" fill="#3a0c1a" />
+          <circle cy="-92" r="16" fill="#3a0c1a" />
+          <path d="M-16 -92 H16 M0 -108 V-76" stroke="#ffcf9a" strokeWidth="1.5" opacity="0.6" />
+        </g>
       </Capa>
-      <Capa p={1}>
-        <path d="M0 770 C300 730 600 750 800 760 C1000 770 1300 730 1600 760 V900 H0Z" fill="#4a0f1e" />
-        <path d="M0 832 L1600 812" stroke="#ffd9a0" strokeWidth="5" strokeDasharray="22 16" className="linea-ecuador" />
-        <text x="1180" y="800" fill="#ffd9a0" fontFamily="Darker Grotesque, sans-serif" fontWeight="800" fontSize="44">
+      <Capa p={0.85}>
+        <path d="M0 650 C200 620 420 630 560 640 C680 648 760 630 800 634 V800 H0Z" fill="url(#ecuSuelo)" />
+        <path className="linea-ecuador" d="M-20 770 L820 700" stroke="#ffcf9a" strokeWidth="4" strokeDasharray="18 14" />
+        <text x="600" y="778" fill="#ffcf9a" fontFamily="Darker Grotesque, sans-serif" fontWeight="800" fontSize="34" opacity="0.9">
           0° 0′ 0″
         </text>
       </Capa>
       <g className="vuela">
-        <path d="M0 0 C30 -18 50 -18 70 0 C90 -18 110 -18 140 0 C110 -8 90 -4 70 8 C50 -4 30 -8 0 0Z" fill="#2e0b14" />
+        <path d="M0 0 C24 -16 44 -18 62 -2 C80 -18 100 -16 124 0 C100 -6 82 -2 62 8 C42 -2 24 -6 0 0Z" fill="#2e0b14" />
       </g>
     </>
   );
@@ -86,55 +190,70 @@ function Ecuador() {
 
 function Imbabura() {
   const parches = [
-    ['M560 700 L700 660 L760 720 L620 760Z', '#a7b866'],
-    ['M700 660 L860 640 L900 700 L760 720Z', '#c9b56a'],
-    ['M860 640 L1020 650 L1040 710 L900 700Z', '#7f9a4e'],
-    ['M620 760 L760 720 L800 770 L660 800Z', '#93a95a'],
-    ['M760 720 L900 700 L930 760 L800 770Z', '#b8a14f'],
-    ['M900 700 L1040 710 L1060 760 L930 760Z', '#a3b862'],
+    ['M90 520 L190 492 L230 528 L120 552Z', '#b9c27a'],
+    ['M190 492 L300 478 L320 512 L230 528Z', '#d3be76'],
+    ['M500 480 L610 486 L640 520 L530 516Z', '#9fb466'],
+    ['M610 486 L720 500 L740 534 L640 520Z', '#c7b169'],
+    ['M120 552 L230 528 L260 560 L150 576Z', '#8fa75a'],
+    ['M530 516 L640 520 L660 556 L550 552Z', '#b4bf6c'],
   ] as const;
   return (
     <>
-      <Cielo id="cImb" de="#9fc7d6" a="#eef3f1" />
-      <Capa p={0.15}>
-        <Nube x={300} y={180} s={1.2} />
-        <Nube x={1250} y={140} />
+      <defs>
+        <Vertical id="imbCielo" colores={['#6aa3c6', '#b9d8e6', '#f1efe6']} />
+        <Vertical id="imbVolcan" colores={['#6b7752', '#4c5a39', '#3b4a2e']} />
+        <Vertical id="imbLago" colores={['#5f93ab', '#3d6f87']} />
+        <Vertical id="imbOrilla" colores={['#8ea35e', '#5d7a3e']} />
+      </defs>
+      <rect width="800" height="800" fill="url(#imbCielo)" />
+      <Capa p={0.1}>
+        <Nube x={130} y={130} s={0.9} />
+        <Nube x={650} y={90} s={0.7} />
       </Capa>
-      <Capa p={0.35}>
-        <path d="M0 640 L200 520 L330 600 L460 520 L560 640Z M1000 640 L1200 500 L1360 580 L1600 470 V640Z" fill="#9db3bc" />
+      <Capa p={0.25}>
+        <path d="M520 470 L640 330 Q660 316 680 332 L800 440 V480 H520Z" fill="#a9bccb" />
+        <path d="M640 330 Q660 316 680 332 L700 352 L684 348 L672 360 L658 348 L644 356 L630 344Z" fill="#fff" />
+        <path d="M0 470 L90 420 L160 450 L260 410 L300 480 H0Z" fill="#a3b6c2" />
       </Capa>
-      <Capa p={0.55}>
-        <defs>
-          <linearGradient id="volcan" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#5d6b45" />
-            <stop offset="1" stopColor="#3f4d30" />
-          </linearGradient>
-        </defs>
-        <path d="M360 680 L700 280 Q760 230 820 280 L1180 680Z" fill="url(#volcan)" />
-        <path d="M700 280 Q760 230 820 280 L790 330 L760 300 L730 340Z" fill="#8c8a78" />
-        <Nube x={760} y={270} s={0.9} />
-      </Capa>
-      <Capa p={0.8}>
-        <path d="M0 720 C300 640 600 640 900 690 C1200 740 1400 650 1600 670 V900H0Z" fill="#8aa05e" />
+      <Capa p={0.45}>
+        <path d="M110 540 L340 220 Q400 170 460 220 L700 540Z" fill="url(#imbVolcan)" />
+        <path d="M400 186 L460 220 L700 540 L520 540 L430 330Z" fill="#26331c" opacity="0.28" />
+        <g stroke="#2f3c23" strokeWidth="2" opacity="0.45" fill="none">
+          <path d="M370 230 L300 380 M392 214 L360 400 M420 214 L452 420 M444 226 L540 400" />
+        </g>
+        <Nube x={400} y={214} s={0.85} />
+        <path d="M0 500 C160 470 300 476 400 488 C520 476 660 470 800 494 V600 H0Z" fill="#8ea35e" />
         {parches.map(([d, c]) => (
-          <path key={d} d={d} fill={c} stroke="#6d7f45" strokeWidth="2" />
+          <path key={d} d={d} fill={c} stroke="#6b7f45" strokeWidth="1.5" />
         ))}
+        <g fill="#4d6a34">
+          {[120, 160, 200, 240, 520, 560, 600, 640, 680].map((x, i) => (
+            <circle key={x} cx={x} cy={i < 4 ? 548 - i * 8 : 530 + (i - 4) * 3} r="6" />
+          ))}
+        </g>
       </Capa>
-      <Capa p={1}>
-        <ellipse cx="820" cy="850" rx="700" ry="80" fill="#4f8399" />
-        <g className="brillo" stroke="#d9eef4" strokeWidth="4" strokeLinecap="round">
-          <path d="M500 830 H600 M760 860 H900 M1040 838 H1120 M650 880 H720" />
+      <Capa p={0.6}>
+        <rect y="580" width="800" height="90" fill="url(#imbLago)" />
+        <path d="M110 580 L340 700 Q400 730 460 700 L700 580Z" fill="#3b4a2e" opacity="0.22" />
+        <g className="brillo" stroke="#e3f3f8" strokeWidth="3" strokeLinecap="round" opacity="0.8">
+          <path d="M60 600 H120 M300 618 H390 M560 604 H620 M200 646 H250 M640 650 H700" />
         </g>
-        <g stroke="#6d7f45" strokeWidth="5" strokeLinecap="round" className="totora">
-          <path d="M140 860 L130 760 M160 860 L172 750 M180 860 L190 780 M1460 860 L1450 770 M1480 860 L1494 760" />
+      </Capa>
+      <Capa p={0.9}>
+        <path d="M0 668 C200 650 600 656 800 664 V800 H0Z" fill="url(#imbOrilla)" />
+        <g stroke="#6b7f45" strokeWidth="4" strokeLinecap="round" className="viento">
+          <path d="M40 700 L30 610 M56 702 L66 600 M72 704 L80 630 M88 706 L92 640" />
         </g>
-        <g transform="translate(870 620) scale(0.85)">
-          <g className="llama">
-          <path d="M0 100 C0 40 40 30 110 34 C150 36 170 40 172 70 L170 100 L160 160 L148 160 L150 106 L120 108 L116 160 L104 160 L100 104 L54 104 L46 160 L34 160 L32 104 L22 106 L18 160 L6 160Z" fill="#f6eee4" />
-          <path d="M148 52 L150 -40 C152 -64 184 -66 190 -46 L198 -30 L180 -24 L176 52Z" fill="#f6eee4" />
-          <path d="M156 -56 L150 -84 L166 -62Z M174 -60 L176 -88 L186 -62Z" fill="#e4d6c4" />
-          <circle cx="178" cy="-40" r="4" fill="#2e0b14" />
-          <path d="M30 50 L160 50" stroke="#ec6a7d" strokeWidth="10" />
+        <g transform="translate(600 610) scale(0.82)">
+          <g className="respira">
+            <path d="M0 100 C0 42 40 32 110 34 C150 36 170 42 172 72 L170 100 L162 160 L150 160 L150 106 L120 108 L116 160 L104 160 L100 104 L54 104 L46 160 L34 160 L32 104 L22 106 L18 160 L6 160Z" fill="#f4ebdf" />
+            <path d="M0 100 C10 110 160 110 170 100 L162 160 L150 160 L150 106 L120 108 L116 160 L104 160 L100 104 L54 104 L46 160 L34 160 L32 104 L22 106 L18 160 L6 160Z" fill="#d9c9b4" opacity="0.6" />
+            <path d="M148 52 L150 -40 C152 -64 184 -66 190 -46 L198 -30 L180 -24 L176 52Z" fill="#f4ebdf" />
+            <path d="M156 -56 L150 -84 L166 -62Z M174 -60 L176 -88 L186 -62Z" fill="#e2d2bd" />
+            <path d="M150 -86 l-6 -8 M176 -90 l2 -10" stroke="#ec6a7d" strokeWidth="5" strokeLinecap="round" />
+            <circle cx="180" cy="-40" r="4" fill="#2e0b14" />
+            <path d="M28 44 H164" stroke="#8c1029" strokeWidth="12" />
+            <path d="M28 44 H164" stroke="#ec6a7d" strokeWidth="4" strokeDasharray="8 6" />
           </g>
         </g>
       </Capa>
@@ -143,159 +262,224 @@ function Imbabura() {
 }
 
 function Amazonas() {
-  const copa = (y: number, r: number, color: string, k: number) =>
-    Array.from({ length: 16 }, (_, i) => (
-      <circle key={i} cx={i * 110 + ((k * 47) % 80)} cy={y + Math.sin(i * 1.7 + k) * 24} r={r + Math.cos(i * 2.3 + k) * 18} fill={color} />
+  const fila = (y: number, r: number, color: string, k: number) =>
+    Array.from({ length: 10 }, (_, i) => (
+      <circle key={i} cx={i * 90 + ((k * 37) % 60) - 20} cy={y + Math.sin(i * 1.7 + k) * 18} r={r + Math.cos(i * 2.3 + k) * 14} fill={color} />
     ));
+  const hojaGrande = (x: number, r: number, color: string) => (
+    <g transform={`translate(${x} 800) rotate(${r})`}>
+      <path d="M0 0 C40 -160 160 -220 220 -180 C200 -100 120 -20 0 0Z" fill={color} />
+      <path d="M0 0 C60 -60 120 -130 210 -178" stroke="#5f9a6a" strokeWidth="3" fill="none" />
+    </g>
+  );
   return (
     <>
-      <Cielo id="cAma" de="#0d3324" a="#5e9a6e" />
-      <Capa p={0.2}>
-        {copa(420, 90, '#2f6e4a', 1)}
-        <rect y="420" width="1600" height="480" fill="#2f6e4a" />
-        <rect className="neblina" x="-200" y="440" width="2000" height="70" fill="#d9eadf" opacity="0.25" />
+      <defs>
+        <Vertical id="amaCielo" colores={['#dff0d2', '#8fbf8c', '#3f7a52']} />
+        <Vertical id="amaRio" colores={['#cfe6d8', '#7fb0a2', '#4b8577']} />
+        <Vertical id="amaSuelo" colores={['#2c5a37', '#173a24']} />
+        <linearGradient id="amaRayo" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fffbe6" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#fffbe6" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width="800" height="800" fill="url(#amaCielo)" />
+      <Capa p={0.15}>
+        {fila(380, 70, '#7fae84', 1)}
+        <rect y="380" width="800" height="200" fill="#7fae84" />
+        <Bruma id="amaBruma1" y={360} alto={120} color="#e7f3e3" />
       </Capa>
-      <Capa p={0.5}>
-        <path d="M720 900 C760 800 640 740 760 660 C860 600 980 590 1000 540 L1040 540 C1030 610 900 640 840 700 C760 780 900 820 900 900Z" fill="#7fb3b0" />
-        <path className="brillo" d="M800 780 L840 770 M880 650 L930 630" stroke="#e1f2ef" strokeWidth="4" strokeLinecap="round" />
-        {copa(600, 80, '#1f5a3a', 2).slice(0, 6)}
-        {copa(600, 80, '#1f5a3a', 2).slice(10)}
-        <rect className="neblina" x="-300" y="600" width="2200" height="60" fill="#e7f2ea" opacity="0.2" style={{ animationDelay: '-6s' }} />
+      <Capa p={0.35}>
+        {fila(470, 70, '#4f8a5c', 2)}
+        <rect y="470" width="800" height="200" fill="#4f8a5c" />
+        <path d="M360 800 C420 700 300 640 380 590 C430 560 470 550 480 520 L500 520 C500 570 430 600 420 640 C400 700 520 740 520 800Z" fill="url(#amaRio)" />
+        <path className="brillo" d="M400 600 L430 590 M440 680 L470 676" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+        <Bruma id="amaBruma2" y={470} alto={90} color="#d9ecdc" />
       </Capa>
-      <Capa p={0.85}>
-        {copa(830, 110, '#164a2f', 3)}
-      </Capa>
-      <Capa p={1}>
-        {[160, 420, 1220, 1480].map((x, i) => (
-          <path key={x} className="liana" d={`M${x} -10 C${x + 30} 120 ${x - 30} 240 ${x + 10} ${300 + i * 40}`} stroke="#123d27" strokeWidth="7" fill="none" />
-        ))}
-        <path d="M420 300 C620 270 800 290 1000 250" stroke="#3a2416" strokeWidth="16" fill="none" strokeLinecap="round" />
-        <path d="M640 280 C660 240 700 240 700 270Z M880 268 C900 228 940 234 932 262Z" fill="#2f6e4a" />
-        <g transform="translate(780 150)">
+      <g className="rayos" fill="url(#amaRayo)">
+        <path d="M250 0 L320 0 L520 640 L380 640Z" />
+        <path d="M420 0 L460 0 L640 600 L560 600Z" />
+      </g>
+      <Capa p={0.6}>
+        <path d="M-20 160 C120 150 240 190 330 170" stroke="#3a2416" strokeWidth="14" fill="none" strokeLinecap="round" />
+        <path d="M120 162 C140 124 180 126 176 154Z M270 176 C300 140 330 150 316 174Z" fill="#3b7d45" />
+        <g transform="translate(210 30)">
           <g className="tucan">
-          <ellipse cx="0" cy="70" rx="46" ry="74" fill="#141414" />
-          <path d="M-20 10 C-30 50 -10 80 22 70 C34 40 26 10 -20 10Z" fill="#f6e7a8" />
-          <path d="M18 20 C80 0 150 22 170 50 C130 52 70 50 22 50Z" fill="#f08a2c" />
-          <path d="M22 36 C80 40 130 48 170 50 C130 60 70 58 22 50Z" fill="#d9451f" />
-          <path d="M150 34 C160 40 166 44 170 50 L150 50Z" fill="#141414" />
-          <circle cx="8" cy="24" r="10" fill="#79c7e3" />
-          <circle cx="8" cy="24" r="4" fill="#141414" />
-          <path d="M-10 140 L-20 180 L10 150Z" fill="#141414" />
-          <path d="M-6 132 L-2 152 M12 130 L16 150" stroke="#79c7e3" strokeWidth="6" strokeLinecap="round" />
+            <ellipse cx="0" cy="66" rx="40" ry="66" fill="#141414" />
+            <ellipse cx="-10" cy="50" rx="12" ry="30" fill="#fff" opacity="0.08" />
+            <path d="M-18 8 C-28 46 -10 72 20 64 C30 36 24 8 -18 8Z" fill="#f8e7a1" />
+            <path d="M16 18 C70 0 134 18 152 44 C116 46 64 44 20 44Z" fill="#f39a32" />
+            <path d="M20 32 C70 36 116 42 152 44 C116 54 64 52 20 44Z" fill="#d9451f" />
+            <path d="M134 30 C144 36 150 40 152 44 L134 44Z" fill="#141414" />
+            <path d="M30 24 C60 18 90 20 110 28" stroke="#fff" strokeWidth="2" opacity="0.35" fill="none" />
+            <circle cx="6" cy="22" r="9" fill="#7fd0ea" />
+            <circle cx="6" cy="22" r="4" fill="#141414" />
+            <path d="M-12 126 L-20 160 L8 134Z" fill="#141414" />
           </g>
         </g>
+        {[60, 720].map((x, i) => (
+          <path key={x} className="liana" d={`M${x} -10 C${x + 26} 110 ${x - 26} 220 ${x + 8} ${280 + i * 60}`} stroke="#1f4a2c" strokeWidth="6" fill="none" />
+        ))}
       </Capa>
-      <Particulas n={9} x0={80} x1={1500} y={-40} clase="hoja">
-        <path d="M0 0 C14 -10 30 -6 34 8 C20 14 6 12 0 0Z" fill="#6aa564" />
+      <Capa p={0.9}>
+        <path d="M0 700 C200 680 600 690 800 700 V800 H0Z" fill="url(#amaSuelo)" />
+        {hojaGrande(-20, -30, '#1e5a32')}
+        {hojaGrande(820, 200, '#245f38')}
+        <g transform="translate(690 640)">
+          {[0, 1, 2, 3].map((i) => (
+            <path key={i} d={`M0 ${-i * 26} l${i % 2 ? 30 : -30} -14 l${i % 2 ? -12 : 12} 22Z`} fill={i % 2 ? '#f2b33d' : '#d92b3a'} />
+          ))}
+          <path d="M0 10 V-90" stroke="#2c5a37" strokeWidth="4" />
+        </g>
+      </Capa>
+      <Particulas n={7} x0={40} x1={760} y={-30} clase="hoja">
+        <path d="M0 0 C12 -9 26 -5 30 7 C18 12 6 10 0 0Z" fill="#79b36d" />
       </Particulas>
     </>
   );
 }
 
 function Manabi() {
-  const palma = (x: number, s: number) => (
-    <g transform={`translate(${x} 740) scale(${s})`}>
-      <path d="M0 0 C-10 -120 10 -240 40 -320" stroke="#6b4a2c" strokeWidth="18" fill="none" strokeLinecap="round" />
-      <g transform="translate(40 -320)">
-        <g className="palma">
-        <path d="M0 0 C-60 -40 -130 -20 -170 30 C-110 0 -60 0 0 0Z" fill="#3f7a46" />
-        <path d="M0 0 C60 -50 140 -30 180 20 C120 -6 60 -4 0 0Z" fill="#4d8a50" />
-        <path d="M0 0 C-30 -70 -10 -120 30 -140 C10 -90 6 -50 0 0Z" fill="#35683c" />
-        <path d="M0 0 C40 30 70 90 60 140 C40 90 20 50 0 0Z" fill="#3f7a46" />
-        <path d="M0 0 C-50 20 -90 70 -90 120 C-60 70 -30 40 0 0Z" fill="#35683c" />
-        </g>
-      </g>
-    </g>
-  );
+  const ola = 'q30 -9 60 0' + ' t60 0'.repeat(15);
   return (
     <>
-      <Cielo id="cMan" de="#f7b98a" a="#fff1e2" />
-      <Capa p={0.15}>
-        <circle className="late" cx="880" cy="470" r="150" fill="#ffc98f" opacity="0.4" />
-        <circle cx="880" cy="470" r="104" fill="#ffb46b" />
+      <defs>
+        <Vertical id="manCielo" colores={['#f39a78', '#fcc596', '#fff0da']} />
+        <Vertical id="manMar" colores={['#2f7f9d', '#58a6b8', '#8cc8c9']} />
+        <Vertical id="manArena" colores={['#f6dfb2', '#e6bf86']} />
+      </defs>
+      <rect width="800" height="800" fill="url(#manCielo)" />
+      <Capa p={0.1}>
+        <Nube x={170} y={170} s={0.8} color="#ffe6d2" />
+        <Sol id="manSol" x={560} y={440} r={58} color="#ffd08a" halo="#ffb36b" />
       </Capa>
-      <Capa p={0.4}>
-        <rect y="540" width="1600" height="360" fill="#3c8aa8" />
-        <path d="M0 540 H1600 V560 H0Z" fill="#2f7593" />
-        <g className="ola" stroke="#cfeaf0" strokeWidth="5" fill="none" strokeLinecap="round">
-          <path d="M-100 600 q40 -14 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" />
-          <path d="M-60 650 q40 -14 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" opacity="0.6" />
+      <Capa p={0.35}>
+        <rect y="452" width="800" height="200" fill="url(#manMar)" />
+        <path d="M0 452 H800 V458 H0Z" fill="#26708c" />
+        <g className="brillo" fill="#ffe0a3">
+          <rect x="530" y="470" width="60" height="4" rx="2" />
+          <rect x="510" y="490" width="100" height="4" rx="2" />
+          <rect x="540" y="512" width="44" height="4" rx="2" />
+          <rect x="500" y="536" width="120" height="5" rx="2" />
+        </g>
+        <g className="ola" stroke="#e2f3f3" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.8">
+          <path d={`M-80 560 ${ola}`} />
+          <path d={`M-50 600 ${ola}`} opacity="0.5" />
         </g>
       </Capa>
-      <Capa p={0.7}>
-        <path className="espuma" d="M0 700 C200 680 420 700 640 690 C900 680 1200 700 1600 686 V720 H0Z" fill="#f5fbfb" opacity="0.8" />
-        <path d="M0 720 C400 690 900 710 1600 696 V900H0Z" fill="#f1d6a8" />
+      <Capa p={0.6}>
+        <path className="espuma" d="M0 640 C160 626 340 640 520 632 C640 626 720 640 800 630 V660 H0Z" fill="#f8fdfc" opacity="0.85" />
+        <path d="M0 652 C300 636 600 648 800 640 V800 H0Z" fill="url(#manArena)" />
+        <g stroke="#d9b075" strokeWidth="2" fill="none" opacity="0.6">
+          <path d="M60 720 C120 714 180 716 220 722 M560 770 C620 764 680 766 740 772 M80 780 C140 774 200 776 260 782" />
+        </g>
       </Capa>
-      <Capa p={1}>
-        {palma(90, 1.1)}
-        {palma(1500, 0.95)}
-        <g transform="translate(900 770) scale(0.9)">
-          <ellipse cx="0" cy="20" rx="170" ry="34" fill="#d9b678" opacity="0.6" />
+      <Capa p={0.9}>
+        <g transform="translate(110 740)">
+          <path d="M0 0 C-6 -120 20 -240 70 -330" stroke="#6b4a2c" strokeWidth="16" fill="none" strokeLinecap="round" />
+          <path d="M0 0 C-6 -120 20 -240 70 -330" stroke="#8a6440" strokeWidth="16" strokeDasharray="4 14" fill="none" />
+          <g transform="translate(70 -330)">
+            <g className="palma">
+              {[-160, -120, -70, -20, 30, 80, 130].map((r) => (
+                <g key={r} transform={`rotate(${r})`}>
+                  <path d="M0 0 C50 -20 110 -10 150 30" stroke="#2f6b3a" strokeWidth="5" fill="none" />
+                  {Array.from({ length: 8 }, (_, i) => (
+                    <path key={i} d={`M${18 + i * 16} ${-6 - Math.sin(i / 2.5) * 6} l${10 - i} ${26 - i * 1.6}`} stroke={i % 2 ? '#3f7a46' : '#4d8a50'} strokeWidth="5" strokeLinecap="round" />
+                  ))}
+                </g>
+              ))}
+              <circle r="10" fill="#6b4a2c" />
+            </g>
+          </g>
+        </g>
+        <g transform="translate(660 726) scale(0.6)">
+          <ellipse cx="6" cy="18" rx="168" ry="30" fill="#c99c5e" opacity="0.5" />
           <ellipse cx="0" cy="0" rx="160" ry="38" fill="#ecd395" />
           <path d="M-80 0 C-84 -70 -60 -100 0 -100 C60 -100 84 -70 80 0 C40 12 -40 12 -80 0Z" fill="#f2dda4" />
+          <path d="M20 -98 C60 -96 84 -70 80 0 C60 6 40 8 30 8Z" fill="#d6bd7e" opacity="0.6" />
           <path d="M-82 -14 C-40 -2 40 -2 82 -14 L80 4 C40 14 -40 14 -80 4Z" fill="#5a1424" />
           <g stroke="#cdb073" strokeWidth="2" fill="none">
-            <path d="M-60 -40 C-20 -30 20 -30 60 -40 M-50 -70 C-20 -62 20 -62 50 -70 M-120 6 C-60 22 60 22 120 6 M-140 14 C-60 34 60 34 140 14" />
+            <path d="M-60 -40 C-20 -30 20 -30 60 -40 M-50 -70 C-20 -62 20 -62 50 -70 M-120 6 C-60 22 60 22 120 6" />
           </g>
         </g>
       </Capa>
       <g className="vuela vuela--lenta">
-        <path d="M0 0 C20 -16 36 -16 50 0 C64 -16 80 -16 100 0 C80 -6 64 -2 50 8 C36 -2 20 -6 0 0Z" fill="#3b1d10" />
+        <path d="M0 0 C18 -14 32 -14 44 0 C56 -14 70 -14 88 0 C70 -5 56 -2 44 7 C32 -2 18 -5 0 0Z" fill="#3b1d10" />
       </g>
     </>
   );
 }
 
 function Loja() {
+  const estrellas: [number, number][] = [
+    [80, 60],
+    [190, 120],
+    [300, 50],
+    [460, 100],
+    [600, 40],
+    [720, 130],
+    [380, 170],
+  ];
   return (
     <>
-      <Cielo id="cLoj" de="#a9bfe0" a="#f7e6df" />
-      <Capa p={0.2}>
-        <Nube x={420} y={200} />
-        <Nube x={1300} y={260} s={0.8} />
-      </Capa>
-      <Capa p={0.4}>
-        <path d="M0 620 C200 520 380 540 560 600 C760 520 980 480 1200 560 C1380 500 1500 520 1600 540 V900H0Z" fill="#8aa7a0" />
-      </Capa>
-      <Capa p={0.7}>
-        <path d="M0 720 C260 640 520 660 760 710 C1000 650 1300 640 1600 700 V900H0Z" fill="#5f8a5a" />
-        <g fill="#f3eef0">
-          {[1160, 1200, 1240, 1290, 1330].map((x, i) => (
-            <rect key={x} x={x} y={670 - (i % 2) * 14} width="34" height="30" />
+      <defs>
+        <Vertical id="lojCielo" colores={['#3e4f7e', '#9c86a8', '#f2c3a6']} />
+        <Vertical id="lojLejos" colores={['#7d8fae', '#6a7d9c']} />
+        <Vertical id="lojMedio" colores={['#4f7563', '#3b5c4c']} />
+        <Vertical id="lojSuelo" colores={['#3f6b45', '#263f2b']} />
+        <linearGradient id="lojMadera" x1="0" x2="1">
+          <stop offset="0" stopColor="#e0a464" />
+          <stop offset="0.5" stopColor="#c07a3c" />
+          <stop offset="1" stopColor="#7d4420" />
+        </linearGradient>
+      </defs>
+      <rect width="800" height="800" fill="url(#lojCielo)" />
+      <Capa p={0.1}>
+        <g fill="#fff">
+          {estrellas.map(([x, y]) => (
+            <circle key={x} className="titila" cx={x} cy={y} r="2" />
           ))}
         </g>
-        <g fill="#b2452f">
-          {[1160, 1200, 1240, 1290, 1330].map((x, i) => (
-            <path key={x} d={`M${x - 4} ${670 - (i % 2) * 14} L${x + 17} ${652 - (i % 2) * 14} L${x + 38} ${670 - (i % 2) * 14}Z`} />
+        <circle cx="640" cy="200" r="34" fill="#fbf1de" />
+        <circle cx="654" cy="192" r="30" fill="#8f86ab" opacity="0.6" />
+      </Capa>
+      <Capa p={0.3}>
+        <path d="M0 520 C120 440 240 460 340 500 C460 420 600 410 800 480 V600 H0Z" fill="url(#lojLejos)" />
+        <Bruma id="lojBruma" y={470} alto={90} color="#e8c0b2" />
+      </Capa>
+      <Capa p={0.55}>
+        <path d="M0 610 C160 540 340 550 460 590 C580 540 700 540 800 570 V700 H0Z" fill="url(#lojMedio)" />
+        <g fill="#ffd27a">
+          {[480, 500, 520, 545, 565, 590, 610, 630, 660].map((x, i) => (
+            <circle key={x} className="titila" cx={x} cy={584 - (i % 3) * 8} r="2.6" style={{ animationDelay: `${-i * 0.4}s` }} />
           ))}
         </g>
       </Capa>
-      <Capa p={1}>
-        <path d="M0 800 C400 760 1000 790 1600 770 V900H0Z" fill="#3f6b3e" />
-        <g transform="translate(780 560) rotate(-22)">
-          <g className="guitarra">
-          <defs>
-            <linearGradient id="madera" x1="0" x2="1">
-              <stop offset="0" stopColor="#c98a4b" />
-              <stop offset="1" stopColor="#8a4f26" />
-            </linearGradient>
-          </defs>
-          <rect x="-16" y="-430" width="32" height="300" rx="4" fill="#4a2a17" />
-          <rect x="-26" y="-500" width="52" height="84" rx="10" fill="#3b1d10" />
-          <path d="M0 -150 C70 -150 96 -110 86 -60 C80 -30 70 -20 80 10 C100 70 90 150 0 150 C-90 150 -100 70 -80 10 C-70 -20 -80 -30 -86 -60 C-96 -110 -70 -150 0 -150Z" fill="url(#madera)" />
-          <circle cx="0" cy="-40" r="30" fill="#2e0b14" />
-          <rect x="-34" y="70" width="68" height="14" rx="4" fill="#3b1d10" />
-          <g stroke="#f3eef0" strokeWidth="1.5" opacity="0.8">
-            <path d="M-10 -490 V76 M-4 -490 V76 M2 -490 V76 M8 -490 V76" />
-          </g>
+      <Capa p={0.9}>
+        <path d="M0 690 C240 670 560 680 800 690 V800 H0Z" fill="url(#lojSuelo)" />
+        <g transform="translate(150 745) rotate(-12)">
+          <g className="respira">
+            <rect x="-12" y="-560" width="24" height="300" rx="4" fill="#4a2a17" />
+            <rect x="-20" y="-620" width="40" height="70" rx="8" fill="#3b1d10" />
+            {[0, 1, 2].map((i) => (
+              <circle key={i} cx={i % 2 ? 24 : -24} cy={-608 + i * 20} r="5" fill="#e8d7b0" />
+            ))}
+            <path d="M0 -280 C64 -280 88 -240 78 -196 C72 -170 64 -160 72 -134 C92 -78 82 0 0 0 C-82 0 -92 -78 -72 -134 C-64 -160 -72 -170 -78 -196 C-88 -240 -64 -280 0 -280Z" fill="url(#lojMadera)" />
+            <path d="M-40 -260 C-60 -230 -60 -200 -50 -180" stroke="#fff" strokeWidth="6" opacity="0.25" fill="none" strokeLinecap="round" />
+            <circle cx="0" cy="-176" r="28" fill="#2e0b14" />
+            <circle cx="0" cy="-176" r="34" fill="none" stroke="#5a1424" strokeWidth="5" strokeDasharray="3 3" />
+            <rect x="-30" y="-74" width="60" height="12" rx="3" fill="#3b1d10" />
+            <g stroke="#f3eef0" strokeWidth="1.2" opacity="0.85">
+              <path d="M-9 -610 V-68 M-3 -610 V-68 M3 -610 V-68 M9 -610 V-68" />
+            </g>
           </g>
         </g>
       </Capa>
-      <Particulas n={7} x0={760} x1={1300} y={520} clase="nota">
-        <g fill="#5a1424">
-          <ellipse cx="0" cy="0" rx="12" ry="9" transform="rotate(-20)" />
-          <rect x="9" y="-50" width="4" height="50" />
-          <path d="M13 -50 C30 -40 34 -26 26 -14 C28 -26 22 -34 13 -36Z" />
+      <Particulas n={6} x0={230} x1={620} y={330} clase="nota">
+        <g fill="#fbe7d6">
+          <ellipse cx="0" cy="0" rx="10" ry="7.5" transform="rotate(-20)" />
+          <rect x="7.5" y="-40" width="3.5" height="40" />
+          <path d="M11 -40 C25 -32 28 -20 21 -10 C23 -20 18 -27 11 -29Z" />
         </g>
       </Particulas>
     </>
@@ -305,40 +489,56 @@ function Loja() {
 function Galapagos() {
   return (
     <>
-      <Cielo id="cGal" de="#9fd8e0" a="#eef6f2" />
-      <Capa p={0.15}>
-        <circle cx="1240" cy="260" r="70" fill="#fff3cf" />
-        <Nube x={380} y={190} s={0.9} />
+      <defs>
+        <Vertical id="galCielo" colores={['#74c3dc', '#bfe6ee', '#f3f8f4']} />
+        <Vertical id="galMar" colores={['#2a8fa3', '#3fb3b8', '#8fdad2']} />
+        <Vertical id="galLava" colores={['#4a4850', '#2b2a30']} />
+        <radialGradient id="galCaparazon" cx="40%" cy="30%" r="80%">
+          <stop offset="0" stopColor="#7d7a58" />
+          <stop offset="1" stopColor="#3f3d2a" />
+        </radialGradient>
+      </defs>
+      <rect width="800" height="800" fill="url(#galCielo)" />
+      <Capa p={0.1}>
+        <Sol id="galSol" x={640} y={150} r={40} color="#fffbe8" halo="#fff6c8" />
+        <Nube x={210} y={150} s={0.8} />
       </Capa>
-      <Capa p={0.4}>
-        <path d="M300 560 C360 470 460 470 520 520 C560 490 620 500 660 560Z M980 560 C1040 440 1180 430 1260 520 C1300 500 1360 520 1380 560Z" fill="#4a4a52" />
-        <rect y="556" width="1600" height="344" fill="#2a92a3" />
-        <g className="brillo" stroke="#c9eff1" strokeWidth="4" strokeLinecap="round">
-          <path d="M200 620 H300 M620 660 H760 M1100 610 H1180 M900 720 H1000 M300 740 H380" />
+      <Capa p={0.3}>
+        <path d="M360 500 C420 420 520 410 600 470 C640 450 700 460 740 500Z" fill="#7a8590" />
+        <path d="M0 500 C40 470 90 470 120 490 L140 500Z" fill="#8a949e" />
+        <rect y="496" width="800" height="200" fill="url(#galMar)" />
+        <g className="brillo" stroke="#e9fbf9" strokeWidth="3" strokeLinecap="round">
+          <path d="M80 530 H150 M420 540 H520 M260 580 H320 M600 560 H680 M120 620 H180" />
         </g>
       </Capa>
-      <Capa p={0.75}>
-        <path d="M0 760 C200 700 360 720 520 760 C700 700 900 720 1100 770 C1300 720 1460 730 1600 760 V900H0Z" fill="#3a3a40" />
-        <g transform="translate(240 720)" fill="#5c8a4a">
-          <rect x="-10" y="-120" width="20" height="120" rx="8" />
-          <ellipse cx="-30" cy="-140" rx="26" ry="38" transform="rotate(-25 -30 -140)" />
-          <ellipse cx="26" cy="-170" rx="24" ry="36" transform="rotate(20 26 -170)" />
-          <ellipse cx="-4" cy="-210" rx="22" ry="32" />
-        </g>
+      <Capa p={0.55}>
+        <path d="M80 600 L118 330 Q126 300 136 330 L170 600Z" fill="#5a5862" />
+        <path d="M128 312 L170 600 L140 600 L126 400Z" fill="#2b2a30" opacity="0.35" />
+        <path d="M0 640 C120 610 240 620 360 640 L360 660 H0Z" fill="#3a3940" />
       </Capa>
-      <Capa p={1}>
-        <path d="M0 850 C400 820 1100 830 1600 840 V900H0Z" fill="#2b2b30" />
-        <g transform="translate(960 770) scale(0.8)">
-          <path d="M-190 60 L-170 120 L-130 120 L-130 60Z M120 60 L130 120 L170 120 L160 50Z" fill="#6a6a52" />
-          <path d="M-210 60 C-210 -80 -100 -150 0 -150 C110 -150 210 -80 210 60 Z" fill="#5b5a3f" />
-          <g stroke="#3c3b28" strokeWidth="6" fill="none" strokeLinejoin="round">
-            <path d="M-60 -110 L60 -110 L90 -40 L40 20 L-40 20 L-90 -40Z" />
-            <path d="M-60 -110 L-130 -80 M60 -110 L130 -80 M-90 -40 L-180 -10 M90 -40 L180 -10 M-40 20 L-60 60 M40 20 L60 60" />
+      <Capa p={0.9}>
+        <path d="M0 700 C200 670 420 680 600 690 C700 696 760 684 800 690 V800 H0Z" fill="url(#galLava)" />
+        <path className="espuma" d="M0 704 C200 674 420 684 600 694 C700 700 760 688 800 694" stroke="#e9fbf9" strokeWidth="5" fill="none" opacity="0.7" />
+        <g transform="translate(740 700)" fill="#5c8a4a">
+          <rect x="-8" y="-110" width="16" height="110" rx="6" fill="#6b5a3a" />
+          <ellipse cx="-26" cy="-130" rx="22" ry="34" transform="rotate(-25 -26 -130)" />
+          <ellipse cx="24" cy="-156" rx="20" ry="32" transform="rotate(20 24 -156)" />
+          <ellipse cx="-2" cy="-196" rx="19" ry="29" fill="#6c9c56" />
+        </g>
+        <g transform="translate(115 738) scale(0.42)">
+          <ellipse cx="0" cy="40" rx="220" ry="24" fill="#000" opacity="0.25" />
+          <path d="M-190 40 L-174 90 L-134 90 L-136 40Z M120 40 L130 90 L170 90 L160 30Z" fill="#6a6a52" />
+          <path d="M-210 50 C-210 -90 -100 -160 0 -160 C110 -160 210 -90 210 50Z" fill="url(#galCaparazon)" />
+          <g stroke="#2f2e1e" strokeWidth="6" fill="none" strokeLinejoin="round">
+            <path d="M-60 -120 L60 -120 L90 -50 L40 10 L-40 10 L-90 -50Z" />
+            <path d="M-60 -120 L-130 -90 M60 -120 L130 -90 M-90 -50 L-184 -20 M90 -50 L184 -20 M-40 10 L-60 50 M40 10 L60 50" />
           </g>
-          <path d="M-220 60 C-160 80 160 80 220 60 L220 72 C160 92 -160 92 -220 72Z" fill="#7a7a5e" />
+          <path d="M-80 -130 C-40 -150 20 -150 60 -136" stroke="#fff" strokeWidth="8" opacity="0.15" fill="none" strokeLinecap="round" />
+          <path d="M-220 50 C-160 70 160 70 220 50 L220 62 C160 82 -160 82 -220 62Z" fill="#7a7a5e" />
           <g className="cabeza-tortuga">
-            <path d="M190 20 C240 -10 270 -40 300 -40 C340 -40 350 0 320 14 C290 26 250 40 200 50Z" fill="#7d7b61" />
-            <circle cx="314" cy="-18" r="5" fill="#141414" />
+            <path d="M190 10 C240 -20 270 -50 300 -50 C340 -50 350 -10 320 4 C290 16 250 30 200 40Z" fill="#83806a" />
+            <path d="M210 30 C250 20 280 8 310 -2" stroke="#5e5b48" strokeWidth="3" fill="none" />
+            <circle cx="314" cy="-28" r="5" fill="#141414" />
           </g>
         </g>
       </Capa>
@@ -349,42 +549,53 @@ function Galapagos() {
 function Zaruma() {
   return (
     <>
-      <Cielo id="cZar" de="#f2c766" a="#fbf0d4" />
-      <Capa p={0.2}>
-        <circle className="late" cx="1180" cy="300" r="140" fill="#fff1c4" opacity="0.5" />
+      <defs>
+        <Vertical id="zarCielo" colores={['#f0b85a', '#f7d98d', '#fcefcf']} />
+        <Vertical id="zarLejos" colores={['#9fae6a', '#7f9256']} />
+        <Vertical id="zarMedio" colores={['#6f8a45', '#4e6a32']} />
+        <Vertical id="zarSuelo" colores={['#8a6a2e', '#5a4219']} />
+      </defs>
+      <rect width="800" height="800" fill="url(#zarCielo)" />
+      <Capa p={0.1}>
+        <Sol id="zarSol" x={620} y={210} r={56} color="#fff3cc" halo="#ffd77a" />
       </Capa>
-      <Capa p={0.4}>
-        <path d="M0 560 C240 420 420 440 640 520 C860 400 1100 400 1300 500 C1420 460 1520 470 1600 490 V900H0Z" fill="#c89648" />
+      <Capa p={0.3}>
+        <path d="M0 470 C120 380 260 390 380 440 C500 370 640 370 800 430 V560 H0Z" fill="url(#zarLejos)" />
+        <Bruma id="zarBruma" y={420} alto={100} color="#fbe3a8" />
       </Capa>
-      <Capa p={0.7}>
-        <path d="M0 700 C300 600 600 560 900 600 C1200 640 1400 600 1600 640 V900H0Z" fill="#a06f2b" />
-        <g transform="translate(700 400) scale(0.9)">
-          {[0, 54, 108, 162, 230, 284].map((x, i) => (
-            <g key={x} transform={`translate(${x} ${(i % 3) * 18 + 40})`}>
-              <rect width="46" height="48" fill="#f6efe3" />
-              <path d="M-6 0 L23 -24 L52 0Z" fill="#a5442e" />
-              <rect x="16" y="20" width="14" height="28" fill="#7a3d22" />
+      <Capa p={0.55}>
+        <path d="M0 580 C140 470 300 440 420 470 C560 500 680 470 800 500 V680 H0Z" fill="url(#zarMedio)" />
+        <g transform="translate(150 440)">
+          {[0, 46, 92, 138, 196, 242, 288].map((x, i) => (
+            <g key={x} transform={`translate(${x} ${(i % 3) * 14 + 30 - (i > 3 ? 20 : 0)})`}>
+              <rect width="40" height="40" fill="#f6efe3" />
+              <rect x="22" width="18" height="40" fill="#d9cdb8" />
+              <path d="M-5 0 L20 -20 L45 0Z" fill="#a5442e" />
+              <rect x="4" y="14" width="34" height="5" fill="#7a3d22" />
+              <rect x="14" y="22" width="12" height="18" fill="#6b3a1f" />
             </g>
           ))}
-          <g transform="translate(330 -30)">
-            <rect width="60" height="120" fill="#f6efe3" />
-            <rect x="10" y="-70" width="40" height="70" fill="#f6efe3" />
-            <path d="M10 -70 L30 -110 L50 -70Z" fill="#5a1424" />
-            <circle cx="30" cy="-40" r="9" fill="#d9a441" />
-            <path d="M18 120 V84 A12 12 0 0 1 42 84 V120Z" fill="#7a3d22" />
+          <g transform="translate(330 -60)">
+            <rect width="56" height="110" fill="#f6efe3" />
+            <rect x="34" width="22" height="110" fill="#ddd0ba" />
+            <rect x="12" y="-66" width="32" height="66" fill="#f6efe3" />
+            <path d="M12 -66 L28 -104 L44 -66Z" fill="#5a1424" />
+            <circle cx="28" cy="-36" r="8" fill="#d9a441" />
+            <path d="M16 110 V78 A12 12 0 0 1 40 78 V110Z" fill="#6b3a1f" />
           </g>
         </g>
       </Capa>
-      <Capa p={1}>
-        <path d="M0 800 C300 760 800 780 1600 760 V900H0Z" fill="#6e4a1c" />
-        <g fill="#f7d36a" opacity="0.9">
-          <ellipse cx="420" cy="820" rx="22" ry="10" />
-          <ellipse cx="1180" cy="808" rx="18" ry="8" />
-          <ellipse cx="780" cy="840" rx="14" ry="7" />
+      <Capa p={0.9}>
+        <path d="M0 690 C220 666 560 676 800 684 V800 H0Z" fill="url(#zarSuelo)" />
+        <g fill="#ffd864">
+          <ellipse cx="120" cy="760" rx="14" ry="6" />
+          <ellipse cx="700" cy="740" rx="12" ry="5" />
         </g>
+        <Cafeto x={-30} y={650} giro={-8} />
+        <Cafeto x={830} y={620} s={0.95} giro={190} />
       </Capa>
-      <Particulas n={12} x0={100} x1={1500} y={420} clase="chispa">
-        <path d="M0 -30 L6 -6 L30 0 L6 6 L0 30 L-6 6 L-30 0 L-6 -6Z" fill="#fff6c9" />
+      <Particulas n={10} x0={40} x1={760} y={600} clase="chispa">
+        <path d="M0 -14 L3 -3 L14 0 L3 3 L0 14 L-3 3 L-14 0 L-3 -3Z" fill="#fff6c9" />
       </Particulas>
     </>
   );
@@ -393,34 +604,46 @@ function Zaruma() {
 function Vilcabamba() {
   return (
     <>
-      <Cielo id="cVil" de="#cfe7d5" a="#fbf4e4" />
-      <Capa p={0.15}>
-        <circle cx="1220" cy="230" r="80" fill="#ffe6a8" />
-        <Nube x={500} y={170} s={0.8} />
+      <defs>
+        <Vertical id="vilCielo" colores={['#9fcfd9', '#d3ebe0', '#f8f3e2']} />
+        <Vertical id="vilCerro" colores={['#6a8f5c', '#4a6b44']} />
+        <Vertical id="vilValle" colores={['#a6c47f', '#7fa15f']} />
+        <Vertical id="vilSuelo" colores={['#6f9a50', '#46703a']} />
+      </defs>
+      <rect width="800" height="800" fill="url(#vilCielo)" />
+      <Capa p={0.1}>
+        <Sol id="vilSol" x={160} y={170} r={46} color="#fff6d6" halo="#fff0b0" />
+        <Nube x={560} y={130} s={0.8} />
       </Capa>
-      <Capa p={0.45}>
-        <path d="M300 680 L540 330 L620 420 L720 290 L980 680Z" fill="#5c7f55" />
-        <path d="M540 330 L580 390 L620 420 L720 290 L700 360 L640 470 L580 420Z" fill="#4a6b45" />
-        <path d="M900 680 C1060 540 1260 520 1600 600 V680Z" fill="#7fa070" />
+      <Capa p={0.35}>
+        <path d="M120 540 L300 250 L360 320 L440 200 L640 540Z" fill="url(#vilCerro)" />
+        <path d="M440 200 L640 540 L520 540 L430 330 Z M300 250 L360 320 L330 360Z" fill="#2f4a2b" opacity="0.3" />
+        <path d="M560 540 C640 470 720 460 800 480 V540Z" fill="#88a674" />
+        <Bruma id="vilBruma" y={470} alto={110} color="#f2f6ea" />
       </Capa>
-      <Capa p={0.75}>
-        <path d="M0 720 C300 660 700 650 1000 700 C1300 750 1450 690 1600 700 V900H0Z" fill="#93b77a" />
-        <path d="M0 790 C300 760 500 800 800 780 C1100 760 1300 800 1600 780 V806 C1300 826 1100 786 800 806 C500 826 300 786 0 816Z" fill="#8fc0c6" />
+      <Capa p={0.6}>
+        <path d="M0 600 C200 560 500 560 800 590 V700 H0Z" fill="url(#vilValle)" />
+        <path d="M0 660 C200 640 360 676 560 656 C660 646 740 662 800 656 V672 C740 678 660 662 560 672 C360 692 200 656 0 676Z" fill="#9ccfd2" />
+        <path className="brillo" d="M120 664 H170 M470 668 H520" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
       </Capa>
-      <Capa p={1}>
-        <path d="M0 850 C400 820 1000 840 1600 830 V900H0Z" fill="#5f8a4c" />
-        {[120, 260, 1380, 1500].map((x) => (
-          <g key={x} transform={`translate(${x} 840)`}>
-            <rect x="-6" y="-120" width="12" height="120" fill="#5b3a22" />
-            <circle cy="-140" r="50" fill="#4f7a43" />
-            <circle cx="-30" cy="-110" r="34" fill="#5c8a4c" />
+      <Capa p={0.9}>
+        <path d="M0 700 C260 680 560 690 800 696 V800 H0Z" fill="url(#vilSuelo)" />
+        {[70, 730].map((x, i) => (
+          <g key={x} transform={`translate(${x} 720)`}>
+            <path d="M-6 0 C-4 -60 4 -120 0 -180" stroke="#7a5a3a" strokeWidth="12" fill="none" />
+            <g className="viento-suave">
+              <ellipse cx={i ? -10 : 10} cy="-200" rx="60" ry="44" fill="#4f7a43" />
+              <ellipse cx={i ? 20 : -20} cy="-170" rx="46" ry="34" fill="#5c8a4c" />
+              <ellipse cx="0" cy="-230" rx="36" ry="26" fill="#6a9a56" />
+            </g>
           </g>
         ))}
+        <Cafeto x={-40} y={780} s={0.8} giro={-20} />
       </Capa>
-      <Particulas n={6} x0={600} x1={1400} y={520} clase="mariposa">
+      <Particulas n={5} x0={240} x1={640} y={380} clase="mariposa">
         <g className="alas">
-          <path d="M0 0 C-20 -24 -34 -6 -22 6 C-30 18 -12 22 0 4Z" fill="#ec6a7d" />
-          <path d="M0 0 C20 -24 34 -6 22 6 C30 18 12 22 0 4Z" fill="#ec6a7d" />
+          <path d="M0 0 C-18 -22 -30 -6 -20 6 C-26 16 -10 20 0 4Z" fill="#ec6a7d" />
+          <path d="M0 0 C18 -22 30 -6 20 6 C26 16 10 20 0 4Z" fill="#ec6a7d" />
         </g>
       </Particulas>
     </>

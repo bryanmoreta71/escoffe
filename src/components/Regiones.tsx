@@ -1,47 +1,156 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { cafes, contacto } from '../data/contenido';
-import { paisajes } from './Paisajes';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+} from "react";
+import { cafes, contacto } from "../data/contenido";
+import { paisajes } from "./Paisajes";
 
-// Vitrina de los cafés de región: cada uno con su paisaje animado. Avanza sola cuando
-// termina la barra de la región activa; se detiene con el puntero encima, con el foco
-// dentro, fuera de pantalla, con el botón de pausa o con movimiento reducido.
+// Cafés de región en una fila de cartas que avanza sola, una carta cada INTERVALO.
+// Se detiene con el botón de pausa, con el puntero o el foco sobre las cartas, fuera
+// de pantalla y con movimiento reducido. El desplazamiento es el nativo (dedo, rueda, teclado).
 
-export const regiones = cafes.filter((c) => c.linea === 'region');
-const DURACION = 7; // segundos por región
+export const regiones = cafes.filter((c) => c.linea === "region");
+const INTERVALO = 3.6; // segundos
 
-/** Índice siguiente o anterior, dando la vuelta. */
-export function rotar(i: number, paso: number, total = regiones.length): number {
-  return (i + paso + total) % total;
+/** Siguiente posición de la fila: una carta más, o vuelta al principio al llegar al final. */
+export function siguiente(
+  izquierda: number,
+  paso: number,
+  maximo: number,
+): number {
+  return izquierda >= maximo - 4 ? 0 : Math.min(maximo, izquierda + paso);
+}
+
+function Carta({
+  id,
+  nombre,
+  nota,
+  lugar,
+  img,
+}: {
+  id: string;
+  nombre: string;
+  nota: string;
+  lugar?: string;
+  img: (n: string) => string;
+}) {
+  const Paisaje = paisajes[id];
+  const mover = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty(
+      "--mx",
+      ((e.clientX - r.left) / r.width - 0.5).toFixed(3),
+    );
+    e.currentTarget.style.setProperty(
+      "--my",
+      ((e.clientY - r.top) / r.height - 0.5).toFixed(3),
+    );
+  };
+  const soltar = (e: PointerEvent<HTMLElement>) => {
+    e.currentTarget.style.setProperty("--mx", "0");
+    e.currentTarget.style.setProperty("--my", "0");
+  };
+  return (
+    <article className="carta" onPointerMove={mover} onPointerLeave={soltar}>
+      <div className="carta__escena">
+        <svg
+          viewBox="0 0 800 800"
+          role="img"
+          aria-label={`Empaque de café EScoffee ${nombre} sobre una ilustración: ${lugar ?? nombre}`}
+        >
+          {Paisaje && <Paisaje />}
+          <defs>
+            <radialGradient id={`sombra-${id}`}>
+              <stop offset="0" stopColor="#000" stopOpacity="0.45" />
+              <stop offset="1" stopColor="#000" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <ellipse
+            cx="400"
+            cy="746"
+            rx="190"
+            ry="26"
+            fill={`url(#sombra-${id})`}
+          />
+          <g className="carta__bolsa">
+            <image
+              href={img(`bolsa-${id}-sola`)}
+              x="235"
+              y="440"
+              width="330"
+              height="306"
+              preserveAspectRatio="xMidYMax meet"
+            />
+          </g>
+        </svg>
+      </div>
+      <div className="carta__cuerpo">
+        <p className="carta__lugar">{lugar}</p>
+        <h4>{nombre}</h4>
+        <p>{nota}</p>
+        <a className="carta__comprar" href={contacto.tiendaCafe}>
+          Comprar <span className="solo-lector">café {nombre}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+      </div>
+    </article>
+  );
 }
 
 export function Regiones({ img }: { img: (nombre: string) => string }) {
   const caja = useRef<HTMLElement>(null);
-  const [actual, setActual] = useState(0);
-  const [dir, setDir] = useState(1);
+  const pista = useRef<HTMLUListElement>(null);
   const [pausa, setPausa] = useState(false);
   const [encima, setEncima] = useState(false);
   const [visible, setVisible] = useState(false);
-  const inicioX = useRef<number | null>(null);
+  const [vuelta, setVuelta] = useState(0); // reinicia la barra de tiempo
+  const [primera, setPrimera] = useState(0);
 
   useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) setPausa(true);
-    if (!('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver(([e]) => setVisible(!!e?.isIntersecting), { threshold: 0.35 });
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+      setPausa(true);
+    if (!("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(
+      ([e]) => setVisible(!!e?.isIntersecting),
+      { threshold: 0.3 },
+    );
     io.observe(caja.current!);
     return () => io.disconnect();
   }, []);
 
-  const pista = useRef<HTMLOListElement>(null);
-  useEffect(() => {
-    // Lleva la región activa a la vista dentro del menú, sin mover la página.
-    const b = pista.current?.children[actual] as HTMLElement | undefined;
-    if (b && pista.current) pista.current.scrollLeft = b.offsetLeft - pista.current.clientWidth / 2 + b.clientWidth / 2;
-  }, [actual]);
-
-  const ir = (i: number, d = i >= actual ? 1 : -1) => {
-    setDir(d);
-    setActual(i);
+  const paso = () => {
+    const ul = pista.current;
+    const carta = ul?.firstElementChild as HTMLElement | null;
+    if (!ul || !carta) return 0;
+    return (
+      carta.offsetWidth + parseFloat(getComputedStyle(ul).columnGap || "0")
+    );
   };
+  const mover = (dir: 1 | -1) => {
+    const ul = pista.current;
+    if (!ul) return;
+    const maximo = ul.scrollWidth - ul.clientWidth;
+    const destino =
+      dir === 1
+        ? siguiente(ul.scrollLeft, paso(), maximo)
+        : ul.scrollLeft <= 4
+          ? maximo
+          : ul.scrollLeft - paso();
+    ul.scrollTo?.({ left: destino, behavior: "smooth" });
+    setVuelta((v) => v + 1);
+  };
+  const alDesplazar = () => {
+    const ul = pista.current;
+    const p = paso();
+    if (ul && p) setPrimera(Math.round(ul.scrollLeft / p));
+  };
+
   const detenido = pausa || encima || !visible;
 
   return (
@@ -49,81 +158,88 @@ export function Regiones({ img }: { img: (nombre: string) => string }) {
       ref={caja}
       className="vitrina"
       aria-roledescription="carrusel"
-      aria-label="Cafés de región"
+      aria-labelledby="vitrina-titulo"
       data-detenido={detenido}
-      style={{ '--dir': dir, '--duracion': `${DURACION}s` } as CSSProperties}
-      onMouseEnter={() => setEncima(true)}
-      onMouseLeave={() => setEncima(false)}
-      onFocus={() => setEncima(true)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setEncima(false);
-      }}
-      onPointerDown={(e) => {
-        inicioX.current = e.clientX;
-      }}
-      onPointerUp={(e) => {
-        const dx = inicioX.current === null ? 0 : e.clientX - inicioX.current;
-        inicioX.current = null;
-        if (Math.abs(dx) > 60) ir(rotar(actual, dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-      }}
+      data-visible={visible}
+      style={{ "--intervalo": `${INTERVALO}s` } as CSSProperties}
     >
-      <div className="vitrina__escenas" aria-live={detenido ? 'polite' : 'off'}>
-        {regiones.map((c, i) => {
-          const Paisaje = paisajes[c.id];
-          const activa = i === actual;
-          return (
-            <article
-              key={c.id}
-              className="region"
-              data-activa={activa}
-              aria-roledescription="diapositiva"
-              aria-label={`${c.nombre}, ${i + 1} de ${regiones.length}`}
-              aria-hidden={!activa}
-              inert={!activa}
-            >
-              <svg className="region__paisaje" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                {Paisaje && <Paisaje />}
+      <div className="vitrina__cabeza">
+        <h3 id="vitrina-titulo">Ocho regiones, ocho cafés</h3>
+        <div className="vitrina__controles">
+          <button
+            type="button"
+            className="vitrina__boton"
+            onClick={() => mover(-1)}
+            aria-label="Cafés anteriores"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="vitrina__boton vitrina__pausa"
+            onClick={() => setPausa(!pausa)}
+            aria-label={
+              pausa
+                ? "Reanudar el paso automático"
+                : "Pausar el paso automático"
+            }
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {pausa ? (
+                <path d="M8 5v14l11-7z" />
+              ) : (
+                <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
+              )}
+            </svg>
+            <span className="vitrina__tiempo" aria-hidden="true">
+              <svg viewBox="0 0 44 44">
+                <circle
+                  key={vuelta}
+                  cx="22"
+                  cy="22"
+                  r="20"
+                  onAnimationEnd={() => mover(1)}
+                />
               </svg>
-              <div className="region__texto">
-                <p className="region__lugar">{c.lugar}</p>
-                <h3>{c.nombre}</h3>
-                <p>{c.nota}</p>
-                <a className="boton boton--claro" href={contacto.tiendaCafe}>
-                  Comprar café {c.nombre}
-                </a>
-              </div>
-              <figure className="region__bolsa">
-                <img src={img(`bolsa-${c.id}`)} alt={`Empaque de café EScoffee ${c.nombre}`} width="258" height="258" loading="lazy" />
-              </figure>
-            </article>
-          );
-        })}
+            </span>
+          </button>
+          <button
+            type="button"
+            className="vitrina__boton"
+            onClick={() => mover(1)}
+            aria-label="Más cafés"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
       </div>
-
-      <div className="vitrina__nav">
-        <button
-          type="button"
-          className="vitrina__pausa"
-          onClick={() => setPausa(!pausa)}
-          aria-label={pausa ? 'Reanudar el paso automático' : 'Pausar el paso automático'}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            {pausa ? <path d="M8 5v14l11-7z" /> : <path d="M7 5h4v14H7zM13 5h4v14h-4z" />}
-          </svg>
-        </button>
-        <ol ref={pista}>
-          {regiones.map((c, i) => (
-            <li key={c.id}>
-              <button type="button" aria-current={i === actual ? 'true' : undefined} onClick={() => ir(i)}>
-                {c.nombre}
-                <span className="vitrina__progreso" aria-hidden="true">
-                  {i === actual && <i key={actual} onAnimationEnd={() => ir(rotar(actual, 1), 1)} />}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </div>
+      <ul
+        ref={pista}
+        className="vitrina__pista"
+        onScroll={alDesplazar}
+        onPointerEnter={(e) => e.pointerType === "mouse" && setEncima(true)}
+        onPointerLeave={() => setEncima(false)}
+        onTouchStart={() => setVuelta((v) => v + 1)}
+        onFocus={() => setEncima(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setEncima(false);
+        }}
+      >
+        {regiones.map((c, i) => (
+          <li key={c.id} style={{ "--i": i } as CSSProperties}>
+            <Carta {...c} img={img} />
+          </li>
+        ))}
+      </ul>
+      <ol className="vitrina__puntos" aria-hidden="true">
+        {regiones.map((c, i) => (
+          <li key={c.id} data-activo={i === primera} />
+        ))}
+      </ol>
     </section>
   );
 }
