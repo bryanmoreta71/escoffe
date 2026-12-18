@@ -1226,10 +1226,14 @@ html.sin-scroll {
 .idioma__pastilla[data-activo='en'] .idioma__marca {
   transform: translateX(100%);
 }
+/* Con otro idioma del menú del mundo, ninguna de las dos queda marcada. */
+.idioma__pastilla:not([data-activo='es'], [data-activo='en']) .idioma__marca {
+  opacity: 0;
+}
 .idioma__lista {
   position: absolute;
   top: calc(100% + 0.75rem);
-  right: 0;
+  inset-inline-end: 0;
   width: 15rem;
   padding: 1rem;
   border-radius: 1.25rem;
@@ -1251,14 +1255,20 @@ html.sin-scroll {
   padding: 0;
   list-style: none;
 }
-.idioma__lista a {
+.idioma__lista button {
   display: block;
+  width: 100%;
   padding: 0.45rem 0.6rem;
+  border: 0;
   border-radius: 0.6rem;
+  background: none;
+  color: inherit;
   font: 700 1.1rem/1.1 var(--display);
-  text-decoration: none;
+  text-align: start;
+  cursor: pointer;
 }
-.idioma__lista a:hover {
+.idioma__lista button:hover,
+.idioma__lista button[aria-pressed='true'] {
   background: var(--plata);
   color: var(--cereza);
 }
@@ -2318,4 +2328,18 @@ html.sin-scroll .whatsapp {
   .categorias li:not(:first-child) .categoria > .icono {
     display: none;
   }
+}
+
+/* Árabe (derecha a izquierda): números y teléfonos se leen siempre de izquierda a derecha,
+   y la vitrina conserva su desplazamiento original (la lógica usa scrollLeft positivo). */
+[dir='rtl'] a[href^='tel:'],
+[dir='rtl'] .cifras dt {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+[dir='rtl'] .vitrina__pista {
+  direction: ltr;
+}
+[dir='rtl'] .vitrina__pista > li {
+  direction: rtl;
 }

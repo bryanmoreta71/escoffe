@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { textos, type Idioma, type Textos } from './data/textos';
 
-// Idioma de la página: español por defecto, inglés si el visitante lo elige (se recuerda).
+// Idioma de la página: español por defecto; el que elija el visitante se recuerda.
 
 const Contexto = createContext<{ idioma: Idioma; t: Textos; cambiar: (i: Idioma) => void }>({
   idioma: 'es',
@@ -12,7 +12,7 @@ const Contexto = createContext<{ idioma: Idioma; t: Textos; cambiar: (i: Idioma)
 function inicial(): Idioma {
   try {
     const guardado = localStorage.getItem('idioma');
-    if (guardado === 'es' || guardado === 'en') return guardado;
+    if (guardado && guardado in textos) return guardado as Idioma;
   } catch {
     // Sin acceso a localStorage (modo privado estricto): español.
   }
@@ -25,6 +25,7 @@ export function ProveedorIdioma({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = idioma;
+    document.documentElement.dir = idioma === 'ar' ? 'rtl' : 'ltr';
     document.title = t.meta.titulo;
     document.querySelector('meta[name="description"]')?.setAttribute('content', t.meta.descripcion);
   }, [idioma, t]);

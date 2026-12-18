@@ -1,3 +1,5 @@
+import type { Idioma } from './textos';
+
 // Datos de contacto y enlaces de EScoffee, tomados de escoffee.com. Sin backend: el sitio es estático.
 
 export const contacto = {
@@ -18,14 +20,15 @@ export const contacto = {
   worldOfCoffee: 'https://grupofontaine.com/se-un-distribuidor/',
 } as const;
 
-/** Idiomas extra que ofrece la web actual con Google Translate (además de español e inglés, que son propios). */
-export const masIdiomas = [
+/** Idiomas extra del menú del mundo (español e inglés van en la pastilla). Traducciones propias, sin Google. */
+export const masIdiomas: readonly (readonly [Idioma, string])[] = [
   ['fr', 'Français'],
   ['de', 'Deutsch'],
   ['it', 'Italiano'],
   ['pt', 'Português'],
   ['nl', 'Nederlands'],
+  ['sv', 'Svenska'],
   ['ru', 'Русский'],
-  ['zh-CN', '中文'],
+  ['zh', '中文'],
   ['ar', 'العربية'],
-] as const;
+];

@@ -54,9 +54,6 @@ function SelectorIdioma() {
     };
   }, [abierto]);
 
-  const traducir = (codigo: string) =>
-    `https://translate.google.com/translate?sl=es&tl=${codigo}&u=${encodeURIComponent(window.location.href)}`;
-
   return (
     <div className="idioma" ref={caja}>
       <div className="idioma__pastilla" role="group" aria-label={t.nav.idioma} data-activo={idioma}>
@@ -78,13 +75,21 @@ function SelectorIdioma() {
       </button>
       {abierto && (
         <div className="idioma__lista">
-          <p>{t.nav.traduccion}</p>
+          <p>{t.nav.masIdiomas}</p>
           <ul>
             {masIdiomas.map(([codigo, nombre]) => (
               <li key={codigo}>
-                <a href={traducir(codigo)} lang={codigo} rel="noopener noreferrer">
+                <button
+                  type="button"
+                  lang={codigo}
+                  aria-pressed={idioma === codigo}
+                  onClick={() => {
+                    cambiar(codigo);
+                    setAbierto(false);
+                  }}
+                >
                   {nombre}
-                </a>
+                </button>
               </li>
             ))}
           </ul>

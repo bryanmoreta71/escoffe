@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
+import { masIdiomas } from './data/contenido';
 import { productos } from './data/productos';
+import { textos, type Idioma } from './data/textos';
 import { filtrarCafes, normalizar } from './services/cafes';
 import { desplazamiento } from './components/movimiento';
 import { siguiente } from './components/Lanzamientos';
@@ -95,6 +97,26 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'New releases' })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('en');
     expect(localStorage.getItem('idioma')).toBe('en');
+  });
+
+  it('cada idioma del menú del mundo traduce la página al instante, sin salir de ella', async () => {
+    render(<App />);
+    for (const [codigo, nombre] of masIdiomas) {
+      await userEvent.click(screen.getByRole('button', { name: textos[document.documentElement.lang as Idioma].nav.masIdiomas }));
+      await userEvent.click(screen.getByRole('button', { name: nombre }));
+      expect(document.documentElement.lang).toBe(codigo);
+      expect(document.documentElement.dir).toBe(codigo === 'ar' ? 'rtl' : 'ltr');
+      expect(screen.getByRole('heading', { name: textos[codigo].lanzamientos.titulo })).toBeInTheDocument();
+      expect(localStorage.getItem('idioma')).toBe(codigo);
+    }
+  });
+
+  it('ningún idioma deja un café sin descripción ni una región sin lugar', () => {
+    const regiones = Object.keys(textos.es.lugares);
+    for (const t of Object.values(textos)) {
+      for (const p of productos) expect(t.notas[p.id], p.id).toBeTruthy();
+      for (const r of regiones) expect(t.lugares[r], r).toBeTruthy();
+    }
   });
 
   it('el buscador encuentra cafés por región sin importar las tildes', async () => {

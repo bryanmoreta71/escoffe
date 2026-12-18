@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import { lineas, lugares, type Linea, type Producto } from '../data/productos';
+import { lineas, type Linea, type Producto } from '../data/productos';
 import { useIdioma } from '../i18n';
 import { img } from '../img';
 import { filtrarCafes } from '../services/cafes';
@@ -18,12 +18,12 @@ export function siguiente(izquierda: number, paso: number, maximo: number): numb
 }
 
 function Escena({ p }: { p: Producto }) {
-  const { idioma, t } = useIdioma();
+  const { t } = useIdioma();
   if (p.presentacion === 'foto') {
     return <img className="carta__foto" src={img(p.imagen)} alt={p.nombre} loading="lazy" />;
   }
   const Paisaje = p.presentacion === 'paisaje' ? paisajes[p.id] : undefined;
-  const lugar = lugares[p.id]?.[idioma];
+  const lugar = t.lugares[p.id];
   return (
     <svg viewBox="0 0 800 800" role="img" aria-label={`${t.lanzamientos.empaque} ${p.nombre}${lugar ? ` ${t.lanzamientos.sobre}: ${lugar}` : ''}`}>
       {Paisaje ? <Paisaje /> : <Estudio linea={p.linea} />}
@@ -84,7 +84,7 @@ function Estudio({ linea }: { linea: Linea }) {
 }
 
 function Carta({ p }: { p: Producto }) {
-  const { idioma, t } = useIdioma();
+  const { t } = useIdioma();
   const mover = (e: PointerEvent<HTMLElement>) => {
     if (e.pointerType !== 'mouse') return;
     const r = e.currentTarget.getBoundingClientRect();
@@ -101,9 +101,9 @@ function Carta({ p }: { p: Producto }) {
         <Escena p={p} />
       </div>
       <div className="carta__cuerpo">
-        <p className="carta__lugar">{lugares[p.id]?.[idioma] ?? t.lanzamientos.lineas[p.linea]}</p>
+        <p className="carta__lugar">{t.lugares[p.id] ?? t.lanzamientos.lineas[p.linea]}</p>
         <h3>{p.nombre}</h3>
-        <p>{p.notas[idioma]}</p>
+        <p>{t.notas[p.id]}</p>
         <a className="carta__comprar" href={p.url}>
           {t.lanzamientos.comprar} <span className="solo-lector">{p.nombre}</span>
           <Icono nombre="flecha" />

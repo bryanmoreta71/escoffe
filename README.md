@@ -15,8 +15,9 @@ npm run build    # producción en dist/
   categorías (Café de especialidad, Origen único, Educare, World of Coffee, Guías), nuevos lanzamientos, variedad de
   cafés, las semillas del café (comercio directo, en temporada, nos esforzamos por lo mejor), contacto, desarrollo
   sostenible, pie con las cuatro columnas de enlaces y redes, y botón flotante de WhatsApp.
-- **Idiomas** (`src/i18n.tsx`, `src/data/textos.ts`): español e inglés propios, con un selector ES/EN que se recuerda.
-  El globo ofrece ocho idiomas más con Google Translate, como la web actual (solo funciona en la URL pública).
+- **Idiomas** (`src/i18n.tsx`, `src/data/textos.ts`, `src/data/traducciones/`): once idiomas propios, al instante y sin
+  salir de la página: español e inglés en la pastilla ES/EN, y francés, alemán, italiano, portugués, neerlandés, sueco,
+  ruso, chino y árabe (de derecha a izquierda) en el globo. El idioma elegido se recuerda. Sin Google Translate.
 - **Menú de barritas** (`Cabecera.tsx`): Inicio, EScoffee, Educare, Tienda, Grupo ES y Contáctenos a pantalla
   completa, con sus submenús, y **buscador** (`Buscador.tsx`) que busca cafés y secciones; Enter busca en la tienda.
 - **Nuevos lanzamientos** (`Lanzamientos.tsx`): los 24 productos de la tienda en cartas que avanzan solas cada 3,6 s,

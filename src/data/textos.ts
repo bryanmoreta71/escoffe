@@ -1,7 +1,16 @@
-// Todos los textos visibles, en español (original de escoffee.com) e inglés.
-// `en` debe tener exactamente la misma forma que `es`: TypeScript lo comprueba.
+// Todos los textos visibles: español (original de escoffee.com), inglés y, en traducciones/, nueve idiomas más.
+// Cada idioma debe tener exactamente la misma forma que `es`: TypeScript lo comprueba.
 
 import type { Linea } from './productos';
+import { fr } from './traducciones/fr';
+import { de } from './traducciones/de';
+import { it } from './traducciones/it';
+import { pt } from './traducciones/pt';
+import { nl } from './traducciones/nl';
+import { sv } from './traducciones/sv';
+import { ru } from './traducciones/ru';
+import { zh } from './traducciones/zh';
+import { ar } from './traducciones/ar';
 
 const es = {
   meta: {
@@ -29,7 +38,6 @@ const es = {
     cerrarMenu: 'Cerrar el menú',
     idioma: 'Idioma',
     masIdiomas: 'Más idiomas',
-    traduccion: 'Traducción automática de Google',
     tiendaEnLinea: 'Tienda en línea',
     menu: 'Menú',
   },
@@ -221,6 +229,42 @@ const es = {
     enTienda: 'Buscar en la tienda en línea',
     cerrar: 'Cerrar el buscador',
   },
+  notas: {
+    'ecuador': 'Cuerpo cremoso, sabor a frutos cítricos, notas a chocolate y ligeros tonos a nueces.',
+    'imbabura': 'Cuerpo aterciopelado, sabor frutal cítrico, con ligeras notas a miel y durazno.',
+    'amazonas': 'Cuerpo sedoso, sabor a frutos secos, nueces y notas ligeras a chocolate.',
+    'manabi': 'Cuerpo achocolatado, sabor a frutos rojos, fruta deshidratada y notas vinosas.',
+    'loja': 'Cuerpo aterciopelado, sabor frutal cítrico, con notas a durazno y ligeros tonos a caramelo.',
+    'galapagos': 'Cuerpo sedoso, sabor a chocolate con notas a frutos secos y ligeros tonos a naranja. Ideal para Cold Brew.',
+    'zaruma': 'Cuerpo cremoso, sabor a frutos rojos, con ligeras notas a vino.',
+    'vilcabamba': 'Specialty blend del valle de Vilcabamba, en Loja.',
+    'clasico': 'Notas a chocolate y ligeros tonos de nueces. Ideal para americano y filtrados.',
+    'intenso': 'Tueste oscuro, cuerpo sedoso, avellanas tostadas, chocolate negro y vainilla. Ideal para espresso y moka.',
+    'forte': 'Tueste oscuro, alta fragancia, chocolate oscuro con ligeras notas de frutos rojos.',
+    'descafeinado': 'Cuerpo aterciopelado, dulce y con ligeras notas cítricas, a cualquier hora.',
+    'vainilla': 'Café arábica molido con sabor a vainilla.',
+    'canela': 'Café arábica molido con sabor a canela.',
+    'nanolot-85': 'Serie limitada. Micro-lotes de perfil limpio, balanceado y agradable.',
+    'nanolot-87': 'Mayor complejidad aromática, acidez brillante y perfiles más expresivos.',
+    'nanolot-88': 'Dulzor profundo, elegancia en boca y aromas que permanecen.',
+    'cold-brew': 'Listo para tomar: café extraído en frío, suave, sin acidez ni amargor.',
+    'cold-brew-x3': 'Tres latas para la semana, la mixología o el pre-entreno.',
+    'cold-brew-x6': 'Seis latas: tu dosis de energía pura, siempre fría.',
+    'capsulas-clasico': '10 cápsulas de aluminio compatibles con Nespresso. Chocolate y nueces.',
+    'capsulas-intenso': '10 cápsulas compatibles con Nespresso. Avellanas tostadas, chocolate negro y vainilla.',
+    'capsulas-forte': '10 cápsulas compatibles con Nespresso. Chocolate oscuro y frutos rojos.',
+    'capsulas-descafeinado': '10 cápsulas compatibles con Nespresso. Dulce y con ligeras notas cítricas.',
+  } as Record<string, string>,
+  lugares: {
+    ecuador: 'La Mitad del Mundo, en la latitud cero.',
+    imbabura: 'El volcán Imbabura y el lago San Pablo.',
+    amazonas: 'La selva y los ríos del oriente.',
+    manabi: 'Playas y palmeras de la costa del Pacífico.',
+    loja: 'Los valles del sur, tierra de músicos.',
+    galapagos: 'Islas volcánicas en medio del Pacífico.',
+    zaruma: 'Un pueblo colonial en las montañas de El Oro.',
+    vilcabamba: 'El valle a los pies del cerro Mandango.',
+  } as Record<string, string>,
 };
 
 export type Textos = typeof es;
@@ -251,7 +295,6 @@ const en: Textos = {
     cerrarMenu: 'Close the menu',
     idioma: 'Language',
     masIdiomas: 'More languages',
-    traduccion: 'Google automatic translation',
     tiendaEnLinea: 'Online shop',
     menu: 'Menu',
   },
@@ -443,7 +486,43 @@ const en: Textos = {
     enTienda: 'Search the online shop',
     cerrar: 'Close search',
   },
+  notas: {
+    'ecuador': 'Creamy body, citrus fruit flavour, chocolate notes and a light hint of nuts.',
+    'imbabura': 'Velvety body, citrus fruit flavour, with light notes of honey and peach.',
+    'amazonas': 'Silky body, dried fruit and nut flavour with light chocolate notes.',
+    'manabi': 'Chocolatey body, red berry and dried fruit flavour with winey notes.',
+    'loja': 'Velvety body, citrus fruit flavour, with peach notes and a light hint of caramel.',
+    'galapagos': 'Silky body, chocolate flavour with dried fruit notes and a hint of orange. Ideal for cold brew.',
+    'zaruma': 'Creamy body, red berry flavour, with light notes of wine.',
+    'vilcabamba': 'Specialty blend from the Vilcabamba valley, in Loja.',
+    'clasico': 'Chocolate notes and a light hint of nuts. Ideal for americano and filter coffee.',
+    'intenso': 'Dark roast, silky body, toasted hazelnut, dark chocolate and vanilla. Ideal for espresso and moka.',
+    'forte': 'Dark roast, high fragrance, dark chocolate with light red berry notes.',
+    'descafeinado': 'Velvety, sweet body with light citrus notes, any time of day.',
+    'vainilla': 'Ground arabica coffee with vanilla flavour.',
+    'canela': 'Ground arabica coffee with cinnamon flavour.',
+    'nanolot-85': 'Limited series. Micro-lots with clean, balanced and pleasant profiles.',
+    'nanolot-87': 'More aromatic complexity, brighter acidity and more expressive profiles.',
+    'nanolot-88': 'Deep sweetness, an elegant mouthfeel and lingering aromas.',
+    'cold-brew': 'Ready to drink: cold-extracted coffee, smooth, with no acidity or bitterness.',
+    'cold-brew-x3': 'Three cans for the week, for mixology or before a workout.',
+    'cold-brew-x6': 'Six cans: your dose of pure energy, always cold.',
+    'capsulas-clasico': '10 aluminium capsules compatible with Nespresso. Chocolate and nuts.',
+    'capsulas-intenso': '10 capsules compatible with Nespresso. Toasted hazelnut, dark chocolate and vanilla.',
+    'capsulas-forte': '10 capsules compatible with Nespresso. Dark chocolate and red berries.',
+    'capsulas-descafeinado': '10 capsules compatible with Nespresso. Sweet with light citrus notes.',
+  } as Record<string, string>,
+  lugares: {
+    ecuador: 'The Middle of the World, at latitude zero.',
+    imbabura: 'Imbabura volcano and San Pablo lake.',
+    amazonas: 'The rainforest and rivers of the east.',
+    manabi: 'Beaches and palm trees on the Pacific coast.',
+    loja: 'The southern valleys, land of musicians.',
+    galapagos: 'Volcanic islands in the middle of the Pacific.',
+    zaruma: 'A colonial town in the mountains of El Oro.',
+    vilcabamba: 'The valley at the foot of Mandango hill.',
+  } as Record<string, string>,
 };
 
-export const textos = { es, en };
+export const textos = { es, en, fr, de, it, pt, nl, sv, ru, zh, ar };
 export type Idioma = keyof typeof textos;

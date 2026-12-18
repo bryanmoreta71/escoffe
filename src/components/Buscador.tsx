@@ -10,7 +10,7 @@ import { Icono } from './Iconos';
 // Busca en los cafés y las secciones de la página. Enter (o el último enlace) busca en la tienda.
 
 export function Buscador({ alCerrar }: { alCerrar: () => void }) {
-  const { idioma, t } = useIdioma();
+  const { t } = useIdioma();
   const menu = useMenu();
   const [q, setQ] = useState('');
   const campo = useRef<HTMLInputElement>(null);
@@ -27,7 +27,7 @@ export function Buscador({ alCerrar }: { alCerrar: () => void }) {
   }, [alCerrar]);
 
   const n = normalizar(q);
-  const cafes = n ? productos.filter((p) => normalizar(`${p.nombre} ${p.notas[idioma]}`).includes(n)).slice(0, 6) : [];
+  const cafes = n ? productos.filter((p) => normalizar(`${p.nombre} ${t.notas[p.id]}`).includes(n)).slice(0, 6) : [];
   const secciones = n
     ? menu.flatMap((m) => [m, ...(m.sub ?? [])]).filter((m, i, todas) => normalizar(m.texto).includes(n) && todas.findIndex((o) => o.texto === m.texto) === i)
     : [];
@@ -69,7 +69,7 @@ export function Buscador({ alCerrar }: { alCerrar: () => void }) {
                         <img src={img(p.imagen)} alt="" width="48" height="48" />
                         <span>
                           <strong>{p.nombre}</strong>
-                          <small>{p.notas[idioma]}</small>
+                          <small>{t.notas[p.id]}</small>
                         </span>
                       </a>
                     </li>
