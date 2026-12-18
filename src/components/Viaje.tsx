@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { etapas } from '../data/contenido';
+import { useIdioma } from '../i18n';
+
+/** Punto del scroll (0 a 1) en que empieza cada etapa. */
+export const inicios = [0, 0.2, 0.4, 0.56, 0.74] as const;
 
 // El viaje del grano: una escena fija que avanza con el scroll (p de 0 a 1).
 
@@ -26,8 +29,8 @@ export function colorGrano(p: number): string {
 
 export function etapaActual(p: number): number {
   let i = 0;
-  etapas.forEach((e, n) => {
-    if (p >= e.desde) i = n;
+  inicios.forEach((desde, n) => {
+    if (p >= desde) i = n;
   });
   return i;
 }
@@ -43,6 +46,8 @@ function Grano({ x, color, lado }: { x: number; color: string; lado: 1 | -1 }) {
 }
 
 export function Viaje() {
+  const { t } = useIdioma();
+  const etapas = t.viaje.etapas;
   const caja = useRef<HTMLElement>(null);
   const [p, setP] = useState(0);
   const [quieto, setQuieto] = useState(false);
@@ -76,7 +81,7 @@ export function Viaje() {
   if (quieto) {
     return (
       <section id="proceso" className="viaje viaje--quieto" aria-labelledby="viaje-titulo">
-        <h2 id="viaje-titulo">Del cafetal a tu taza</h2>
+        <h2 id="viaje-titulo">{t.viaje.titulo}</h2>
         <ol className="viaje__lista">
           {etapas.map((e) => (
             <li key={e.titulo}>
@@ -105,7 +110,7 @@ export function Viaje() {
     <section id="proceso" ref={caja} className="viaje" aria-labelledby="viaje-titulo">
       <div className="viaje__fijo">
         <div className="viaje__texto">
-          <h2 id="viaje-titulo">Del cafetal a tu taza</h2>
+          <h2 id="viaje-titulo">{t.viaje.titulo}</h2>
           <ol className="viaje__etapas">
             {etapas.map((e, i) => (
               <li key={e.titulo} data-activa={i === actual} aria-current={i === actual ? 'step' : undefined}>
@@ -119,7 +124,7 @@ export function Viaje() {
           </div>
         </div>
 
-        <svg className="viaje__escena" viewBox="0 0 400 400" role="img" aria-label={`Ilustración: ${etapas[actual]!.titulo}`}>
+        <svg className="viaje__escena" viewBox="0 0 400 400" role="img" aria-label={`${t.viaje.ilustracion}: ${etapas[actual]!.titulo}`}>
           <defs>
             <radialGradient id="pielCereza" cx="35%" cy="30%" r="75%">
               <stop offset="0" stopColor="#e0465c" />

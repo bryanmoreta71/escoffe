@@ -1,21 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
+import { Cabecera } from './components/Cabecera';
 import { Contador } from './components/Contador';
+import { Icono } from './components/Iconos';
+import { Lanzamientos } from './components/Lanzamientos';
 import { iniciarMovimiento } from './components/movimiento';
-import { Regiones } from './components/Regiones';
+import { paisajes } from './components/Paisajes';
 import { Taza } from './components/Taza';
 import { Viaje } from './components/Viaje';
-import { cafes, contacto, cursos, lineas, type Linea } from './data/contenido';
-import { filtrarCafes } from './services/cafes';
-
-const img = (nombre: string) => `/img/${nombre}.webp`;
-
-const enlaces = [
-  { href: '#cafes', texto: 'Cafés' },
-  { href: '#proceso', texto: 'El proceso' },
-  { href: '#comercio', texto: 'Comercio directo' },
-  { href: '#educare', texto: 'Educare' },
-  { href: '#visitanos', texto: 'Visítanos' },
-];
+import { contacto } from './data/contenido';
+import { productos } from './data/productos';
+import { ProveedorIdioma, useIdioma } from './i18n';
+import { img } from './img';
 
 /** Foto enmarcada que se destapa al aparecer y se desliza dentro de su marco al hacer scroll. */
 function Foto({ nombre, alt, velocidad = 0.08, className = '' }: { nombre: string; alt: string; velocidad?: number; className?: string }) {
@@ -28,68 +23,61 @@ function Foto({ nombre, alt, velocidad = 0.08, className = '' }: { nombre: strin
   );
 }
 
-function Cabecera() {
-  const [abierto, setAbierto] = useState(false);
-  return (
-    <header className="cabecera">
-      <a href="#inicio" className="cabecera__logo">
-        <img src="/img/logo-escoffee.png" alt="EScoffee, inicio" width="150" height="36" />
-      </a>
-      <button
-        type="button"
-        className="cabecera__menu"
-        aria-expanded={abierto}
-        aria-controls="navegacion"
-        onClick={() => setAbierto(!abierto)}
-      >
-        {abierto ? 'Cerrar' : 'Menú'}
-      </button>
-      <nav id="navegacion" className="cabecera__nav" data-abierto={abierto}>
-        <ul>
-          {enlaces.map((e) => (
-            <li key={e.href}>
-              <a href={e.href} onClick={() => setAbierto(false)}>
-                {e.texto}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <a className="boton boton--claro" href={contacto.tienda}>
-          Tienda en línea
-        </a>
-      </nav>
-    </header>
-  );
-}
+// Gotas de condensación sobre las tres latas (coordenadas en % de la foto de 790×800).
+const latas = [
+  [10.6, 27.3],
+  [42.5, 59.2],
+  [74.4, 91.1],
+] as const;
+const gotas = latas.flatMap(([a, b], l) =>
+  Array.from({ length: 7 }, (_, i) => ({
+    x: a + ((i * 37 + l * 13) % 100) * (b - a) / 100,
+    y: 30 + ((i * 53 + l * 29) % 100) * 0.38,
+    d: (i * 1.7 + l * 2.3) % 9,
+  })),
+);
 
 function Portada() {
+  const { t } = useIdioma();
+  const p = t.portada;
   return (
-    <section id="inicio" className="portada">
+    <section id="inicio" className="portada" aria-labelledby="portada-titulo">
       <div className="portada__texto">
-        <h1>
-          <span>Café de altura,</span> <span>cosechado</span> <span>a mano.</span>
+        <h1 id="portada-titulo">
+          <span className="portada__marca">{p.titulo}</span>
+          <span className="portada__lema">{p.lema}</span>
         </h1>
-        <p>
-          Especialidad ecuatoriana 100&nbsp;% arábica, cultivada a 1.200&nbsp;metros bajo árboles nativos y comprada
-          directamente a quienes la cosechan.
-        </p>
+        <p>{p.texto}</p>
         <div className="portada__acciones">
-          <a className="boton boton--claro" href="#cafes">
-            Ver los cafés
+          <a className="boton boton--claro" href={contacto.tiendaColdBrew}>
+            {p.pedir}
+            <Icono nombre="flecha" />
           </a>
-          <a className="boton boton--linea" href="#visitanos">
-            Visítanos en Guayaquil
+          <a className="enlace enlace--claro" href="#lanzamientos">
+            {p.packs}
           </a>
         </div>
+        <p className="portada__donde">
+          {p.donde} <strong>Supermaxi</strong> <span aria-hidden="true">·</span> <strong>Megamaxi</strong>
+        </p>
       </div>
-      <Taza />
+      <figure className="portada__latas">
+        <div className="portada__mueve" data-velocidad="0.06">
+          <img src={img('portada-cold-brew')} alt={p.alt} width="790" height="800" fetchPriority="high" />
+          <span className="portada__gotas" aria-hidden="true">
+            {gotas.map((g, i) => (
+              <i key={i} style={{ left: `${g.x}%`, top: `${g.y}%`, animationDelay: `${-g.d}s` } as CSSProperties} />
+            ))}
+          </span>
+          <span className="portada__brillo" aria-hidden="true" />
+        </div>
+      </figure>
     </section>
   );
 }
 
-const regiones = cafes.filter((c) => c.linea === 'region').map((c) => c.nombre);
-
 function FranjaRegiones() {
+  const regiones = productos.filter((p) => p.linea === 'region').map((p) => p.nombre);
   return (
     <div className="regiones" aria-hidden="true">
       <div className="regiones__pista" data-franja>
@@ -104,168 +92,161 @@ function FranjaRegiones() {
   );
 }
 
-function Historia() {
+function Categorias() {
+  const { t } = useIdioma();
+  const Origen = paisajes.imbabura!;
+  const Mundo = paisajes.ecuador!;
+  const destinos = [contacto.tiendaCafe, '#proceso', '#educare', contacto.worldOfCoffee, contacto.guias];
+  const fondos = [
+    <img key="a" src={img('cafes-especialidad')} alt="" loading="lazy" />,
+    <svg key="b" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <Origen />
+    </svg>,
+    <img key="c" src={img('equipo')} alt="" loading="lazy" />,
+    <svg key="d" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <Mundo />
+    </svg>,
+    <img key="e" src={img('prod-nanolot-88')} alt="" loading="lazy" />,
+  ];
   return (
-    <section className="historia" aria-labelledby="historia-titulo">
-      <h2 id="historia-titulo" className="historia__frase">
-        Desde 2003 conectamos a los artesanos del café ecuatoriano con quienes lo disfrutan. Sin ellos y sin ustedes, nada
-        de esto sería posible.
+    <section className="categorias" aria-labelledby="categorias-titulo">
+      <h2 id="categorias-titulo" className="solo-lector">
+        {t.categorias.titulo}
       </h2>
-      <Foto nombre="espresso" alt="Espresso cayendo en una taza blanca" className="historia__foto historia__foto--a" velocidad={0.1} />
-      <dl className="historia__datos">
-        <div>
-          <dt>1.200 m</dt>
-          <dd>de altura, bajo la sombra de árboles nativos</dd>
-        </div>
-        <div>
-          <dt>100&nbsp;%</dt>
-          <dd>arábica SHB, secado al sol</dd>
-        </div>
-        <div>
-          <dt>13</dt>
-          <dd>cafés, de la selva a las islas</dd>
-        </div>
-      </dl>
+      <ul>
+        {t.categorias.items.map((c, i) => (
+          <li key={c.titulo} className="revela" style={{ '--i': i } as CSSProperties}>
+            <a className="categoria" href={destinos[i]}>
+              <span className="categoria__fondo">{fondos[i]}</span>
+              <span className="categoria__texto">
+                <strong>{c.titulo}</strong>
+                <span>{c.texto}</span>
+              </span>
+              <Icono nombre="flecha" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Variedad() {
+  const { t } = useIdioma();
+  return (
+    <section className="variedad" aria-labelledby="variedad-titulo">
+      <div className="variedad__banda" data-velocidad="0.05">
+        <img src={img('banner-variedad')} alt="" loading="lazy" />
+      </div>
+      <div className="variedad__texto">
+        <h2 id="variedad-titulo">{t.variedad.titulo}</h2>
+        <p>{t.variedad.texto}</p>
+        <a className="boton boton--claro" href={contacto.tiendaCafe}>
+          {t.variedad.boton}
+          <Icono nombre="flecha" />
+        </a>
+      </div>
+    </section>
+  );
+}
+
+function Especialidad() {
+  const { t } = useIdioma();
+  const e = t.especialidad;
+  return (
+    <section id="especialidad" className="especialidad" aria-labelledby="especialidad-titulo">
+      <div className="especialidad__texto">
+        <h2 id="especialidad-titulo">{e.titulo}</h2>
+        <p className="especialidad__frase">{e.mision}</p>
+        <p>{e.texto}</p>
+        <dl className="especialidad__datos">
+          {e.datos.map(([dt, dd]) => (
+            <div key={dt}>
+              <dt>{dt}</dt>
+              <dd>{dd}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <Taza etiqueta={e.taza} />
     </section>
   );
 }
 
 function Equipo() {
+  const { t } = useIdioma();
   return (
-    <section className="equipo" aria-labelledby="equipo-titulo">
+    <section id="equipo" className="equipo" aria-labelledby="equipo-titulo">
       <div className="equipo__cabeza">
-        <h2 id="equipo-titulo">Nuestro equipo</h2>
-        <p>Detrás de cada empaque hay un equipo en Guayaquil que cuida el café desde la finca hasta tu taza.</p>
+        <h2 id="equipo-titulo">{t.equipo.titulo}</h2>
+        <p>{t.equipo.texto}</p>
       </div>
-      <Foto nombre="equipo" alt="El equipo de EScoffee reunido en su celebración de Navidad" className="equipo__foto" velocidad={0.14} />
+      <Foto nombre="equipo" alt={t.equipo.alt} className="equipo__foto" velocidad={0.14} />
     </section>
   );
 }
 
-function Cafes() {
-  const [linea, setLinea] = useState<Linea | 'todos'>('todos');
-  const carrusel = useRef<HTMLUListElement>(null);
-  const lista = filtrarCafes(linea);
-  const mover = (dir: 1 | -1) => carrusel.current?.scrollBy({ left: dir * carrusel.current.clientWidth * 0.8, behavior: 'smooth' });
-
+function Valores() {
+  const { t } = useIdioma();
+  const v = t.valores;
+  const cifras = [
+    <Contador key="a" hasta={5} antes="+" despues=" %" />,
+    <Contador key="b" hasta={3} />,
+    <Contador key="c" hasta={1000000} />,
+  ];
   return (
-    <section id="cafes" className="cafes" aria-labelledby="cafes-titulo">
-      <div className="cafes__cabeza">
-        <h2 id="cafes-titulo">Trece cafés, un mapa del Ecuador</h2>
-        <p>Cada empaque lleva dibujada su región: la llama de Imbabura, el tucán del Amazonas, la tortuga de Galápagos.</p>
+    <section id="valores" className="valores" aria-labelledby="valores-titulo">
+      <div className="valores__cabeza">
+        <h2 id="valores-titulo">{v.titulo}</h2>
+        <p>{v.texto}</p>
       </div>
-      <Regiones img={img} />
-      <h3 className="cafes__coleccion">Toda la colección</h3>
-      <div className="cafes__controles">
-        <div className="filtro" role="group" aria-label="Filtrar cafés">
-          {lineas.map((l) => (
-            <button
-              key={l.id}
-              type="button"
-              aria-pressed={linea === l.id}
-              onClick={() => {
-                setLinea(l.id);
-                if (carrusel.current) carrusel.current.scrollLeft = 0;
-              }}
-            >
-              {l.nombre}
-              <span>{filtrarCafes(l.id).length}</span>
-            </button>
-          ))}
-        </div>
-        <div className="flechas">
-          <button type="button" onClick={() => mover(-1)} aria-label="Cafés anteriores">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M15 5l-7 7 7 7" />
+      <ol className="valores__lista">
+        {v.items.map((it, i) => (
+          <li key={it.titulo} className="revela" style={{ '--i': i } as CSSProperties}>
+            <svg viewBox="0 0 64 64" aria-hidden="true" className="valores__grano">
+              <ellipse cx="32" cy="32" rx="20" ry="27" />
+              <path d="M33 7c-9 12 7 18 0 25s9 14 0 25" />
             </svg>
-          </button>
-          <button type="button" onClick={() => mover(1)} aria-label="Más cafés">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-        </div>
-      </div>
-      <ul className="carrusel" ref={carrusel} aria-live="polite">
-        {lista.map((c) => (
-          <li key={c.id} className="cafe">
-            <div className="cafe__fondo">
-              <img src={img(`bolsa-${c.id}`)} alt={`Empaque de café EScoffee ${c.nombre}`} width="258" height="258" loading="lazy" />
-            </div>
-            <h3>{c.nombre}</h3>
-            <p>{c.nota}</p>
+            <h3>{it.titulo}</h3>
+            <p>{it.texto}</p>
           </li>
         ))}
-      </ul>
-      <a className="boton boton--cereza cafes__comprar" href={contacto.tiendaCafe}>
-        Comprar en la tienda en línea
-      </a>
-    </section>
-  );
-}
-
-function Comercio() {
-  return (
-    <section id="comercio" className="comercio" aria-labelledby="comercio-titulo">
-      <div className="comercio__cabeza">
-        <h2 id="comercio-titulo">Comercio directo, con nombre y apellido</h2>
-        <p>
-          Quien hace el mejor trabajo merece el mejor precio y su propio reconocimiento. Por eso creamos ES Direct Trade™ y
-          todo lo producimos en el país de origen, para que el valor se quede donde se cultiva.
-        </p>
-      </div>
+      </ol>
       <dl className="cifras">
-        <div className="revela">
-          <dt>
-            <Contador hasta={5} antes="+" despues=" %" />
-          </dt>
-          <dd>como mínimo sobre el precio habitual, pagado al productor o a su cooperativa.</dd>
-        </div>
-        <div className="revela">
-          <dt>
-            <Contador hasta={3} />
-          </dt>
-          <dd>visitas a cada finca por temporada: antes, durante y después de la cosecha.</dd>
-        </div>
-        <div className="revela">
-          <dt>
-            <Contador hasta={1000000} />
-          </dt>
-          <dd>de árboles plantados en 2030: la meta junto a la Fundación Redevahu.</dd>
-        </div>
+        {v.cifras.map((texto, i) => (
+          <div key={i} className="revela">
+            <dt>{cifras[i]}</dt>
+            <dd>{texto}</dd>
+          </div>
+        ))}
       </dl>
-      <div className="sello">
-        <img src={img('un-empaque-una-planta')} alt="Sello Un empaque = Una planta" loading="lazy" />
-        <p>Cada empaque con este sello planta un árbol tropical.</p>
-      </div>
     </section>
   );
 }
 
 function Educare() {
+  const { t } = useIdioma();
+  const e = t.educare;
   return (
     <section id="educare" className="educare" aria-labelledby="educare-titulo">
-      <Foto nombre="latte" alt="Arte latte vertido en una taza" className="educare__foto" velocidad={0.12} />
+      <Foto nombre="prod-nanolot-87" alt={e.alt} className="educare__foto" velocidad={0.12} />
       <div className="educare__texto">
-        <h2 id="educare-titulo">Educare, la escuela</h2>
-        <p>
-          Barismo, catación y tueste. Muchos de nuestros alumnos hoy tienen su propia cafetería, restaurante o servicio de
-          catering.
-        </p>
+        <h2 id="educare-titulo">{e.titulo}</h2>
+        <p>{e.texto}</p>
         <ul className="cursos">
-          {cursos.map((c) => (
+          {e.cursos.map((c) => (
             <li key={c.titulo}>
               <h3>{c.titulo}</h3>
-              <p>{c.temas.join(', ')}.</p>
+              <p>{c.temas}</p>
             </li>
           ))}
         </ul>
         <div className="educare__acciones">
-          <a className="boton boton--cereza" href={`mailto:${contacto.correo}?subject=Cursos%20Educare`}>
-            Pedir fechas y precios
+          <a className="boton boton--cereza" href={`mailto:${contacto.correo}?subject=${encodeURIComponent(e.asunto)}`}>
+            {e.pedir}
           </a>
           <a className="enlace" href={contacto.educare}>
-            Ver el programa completo
+            {e.programa}
           </a>
         </div>
       </div>
@@ -273,102 +254,160 @@ function Educare() {
   );
 }
 
-function ColdBrew() {
+function Contacto() {
+  const { t } = useIdioma();
+  const c = t.contacto;
   return (
-    <section className="cold" aria-labelledby="cold-titulo">
-      <div className="cold__texto">
-        <h2 id="cold-titulo">Cold Brew</h2>
-        <p className="cold__lema">¡Energía pura!</p>
-        <p>Nuestro café de especialidad extraído en frío, en lata y listo para llevar.</p>
-        <a className="boton boton--claro" href={contacto.tiendaColdBrew}>
-          Comprar Cold Brew
+    <section className="contacto-bloque" aria-label={c.titulo}>
+      <div id="contacto" className="contacto">
+        <h2>{c.titulo}</h2>
+        <dl>
+          <div>
+            <dt>{c.direccion}</dt>
+            <dd>
+              <address>
+                {contacto.direccion.map((l) => (
+                  <span key={l}>{l}</span>
+                ))}
+              </address>
+              <small>{c.horario}</small>
+            </dd>
+          </div>
+          <div>
+            <dt>{c.telefono}</dt>
+            <dd>
+              <a href={contacto.telefono.href}>{contacto.telefono.texto}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>{c.celular}</dt>
+            <dd>
+              <a href={contacto.celular.href}>{contacto.celular.texto}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>{c.correo}</dt>
+            <dd>
+              <a href={`mailto:${contacto.correo}`}>{contacto.correo}</a>
+            </dd>
+          </div>
+        </dl>
+        <a className="boton boton--cereza" href={contacto.mapa} target="_blank" rel="noopener noreferrer">
+          {c.comoLlegar}
         </a>
       </div>
-      <Foto nombre="cold-brew" alt="Tres latas de Cold Brew EScoffee" className="cold__foto" velocidad={0.1} />
+      <div id="sostenible" className="sostenible">
+        <img src={img('un-empaque-una-planta-blanco')} alt={t.sostenible.alt} width="1400" height="374" loading="lazy" />
+        <h2>{t.sostenible.titulo}</h2>
+        <p>{t.sostenible.texto}</p>
+        <svg className="sostenible__brote" viewBox="0 0 120 120" aria-hidden="true">
+          <path className="sostenible__tallo" d="M60 116V58" />
+          <path className="sostenible__hoja" d="M60 74C40 72 26 58 26 40c18 0 32 12 34 34z" />
+          <path className="sostenible__hoja sostenible__hoja--b" d="M60 62c4-20 18-32 38-32 0 20-16 32-38 32z" />
+        </svg>
+      </div>
     </section>
   );
 }
 
-function Visitanos() {
+function Redes() {
   return (
-    <section id="visitanos" className="visitanos" aria-labelledby="visitanos-titulo">
-      <h2 id="visitanos-titulo">Visítanos</h2>
-      <address className="visitanos__direccion">
-        {contacto.direccion.map((l) => (
-          <span key={l}>{l}</span>
-        ))}
-      </address>
-      <div className="visitanos__datos">
-        <div>
-          <h3>Horario</h3>
-          <p>{contacto.horario}</p>
-        </div>
-        <div>
-          <h3>Escríbenos o llámanos</h3>
-          <p>
-            <a href={`mailto:${contacto.correo}`}>{contacto.correo}</a>
-            <a href={contacto.telefono.href}>Teléfono {contacto.telefono.texto}</a>
-            <a href={contacto.celular.href}>Celular {contacto.celular.texto}</a>
-          </p>
-        </div>
-        <div>
-          <a className="boton boton--cereza" href={contacto.mapa} target="_blank" rel="noopener noreferrer">
-            Cómo llegar
-          </a>
-        </div>
-      </div>
-    </section>
+    <ul className="redes">
+      <li>
+        <a href={contacto.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <Icono nombre="instagram" />
+        </a>
+      </li>
+      <li>
+        <a href={contacto.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+          <Icono nombre="facebook" />
+        </a>
+      </li>
+    </ul>
   );
 }
 
 function Pie() {
+  const { t } = useIdioma();
   return (
     <footer className="pie">
-      <img src="/img/logo-escoffee.png" alt="EScoffee" width="200" height="47" loading="lazy" />
-      <p>Café ecuatoriano de especialidad. Guayaquil, desde 2003.</p>
-      <ul>
-        <li>
-          <a href={contacto.instagram} rel="noopener noreferrer">
-            Instagram
-          </a>
-        </li>
-        <li>
-          <a href={contacto.facebook} rel="noopener noreferrer">
-            Facebook
-          </a>
-        </li>
-        <li>
-          <a href={contacto.tienda}>Tienda en línea</a>
-        </li>
-      </ul>
-      <small>© {new Date().getFullYear()} EScoffee. Todos los derechos reservados.</small>
+      <div className="pie__marca">
+        <img src="/img/logo-escoffee.png" alt="EScoffee" width="200" height="47" loading="lazy" />
+        <p>{t.pie.lema}</p>
+        <p className="pie__conecta">{t.conectate}</p>
+        <Redes />
+      </div>
+      <nav className="pie__columnas" aria-label="EScoffee">
+        {t.pie.columnas.map((col) => (
+          <div key={col.titulo}>
+            <h2>{col.titulo}</h2>
+            <ul>
+              {col.enlaces.map(([texto, href]) => (
+                <li key={texto}>
+                  <a href={href}>{texto}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+      <small className="pie__derechos">
+        © {new Date().getFullYear()} EScoffee · Grupo ES. {t.pie.derechos}
+      </small>
     </footer>
   );
 }
 
-export function App() {
+function WhatsApp() {
+  const { t } = useIdioma();
+  return (
+    <a
+      className="whatsapp"
+      href={`https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent(t.whatsapp.mensaje)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={t.whatsapp.etiqueta}
+    >
+      <Icono nombre="whatsapp" />
+      <span>{t.whatsapp.texto}</span>
+    </a>
+  );
+}
+
+function Pagina() {
+  const { t } = useIdioma();
   const raiz = useRef<HTMLDivElement>(null);
   useEffect(() => (raiz.current ? iniciarMovimiento(raiz.current) : undefined), []);
 
   return (
     <div ref={raiz}>
-      <a className="saltar" href="#cafes">
-        Saltar al contenido
+      <a className="saltar" href="#lanzamientos">
+        {t.saltar}
       </a>
       <Cabecera />
       <main>
         <Portada />
         <FranjaRegiones />
-        <Historia />
-        <Equipo />
-        <Cafes />
+        <Categorias />
+        <Lanzamientos />
+        <Variedad />
+        <Especialidad />
         <Viaje />
-        <Comercio />
+        <Equipo />
+        <Valores />
         <Educare />
-        <ColdBrew />
-        <Visitanos />
+        <Contacto />
       </main>
       <Pie />
+      <WhatsApp />
     </div>
+  );
+}
+
+export function App() {
+  return (
+    <ProveedorIdioma>
+      <Pagina />
+    </ProveedorIdioma>
   );
 }

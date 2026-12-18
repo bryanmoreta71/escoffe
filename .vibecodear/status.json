@@ -1,9 +1,9 @@
 {
   "format": "vibecodear/status",
   "formatVersion": 1,
-  "updatedAt": "2026-12-17T19:48:11Z",
+  "updatedAt": "2026-12-18T03:30:00Z",
   "agent": "Claude Code",
-  "summary": "Web pública de EScoffee rediseñada (v2): colores de la marca, tipografía nueva, movimiento al hacer scroll (parallax, revelado de fotos, proceso con foto fija), carrusel de 13 cafés, comercio directo, Educare, Cold Brew y contacto. Publicada en Vercel desde main. Sin backend: inicio de sesión, registro, API y base de datos pendientes de confirmar con el dueño.",
+  "summary": "Web pública de EScoffee v4: todo el contenido de la web actual rehecho (Cold Brew en portada, categorías, 24 productos en cartas automáticas con filtro, variedad, semillas del café, contacto, sostenibilidad, pie con 4 columnas), selector ES/EN, menú de barritas, buscador y WhatsApp flotante. Imágenes HD del cliente. Sin backend.",
   "tasks": [
     {
       "id": "T-001",
@@ -13,8 +13,10 @@
         "index.html",
         "src/App.tsx",
         "src/styles.css",
-        "src/components/movimiento.ts",
-        "src/data/contenido.ts",
+        "src/i18n.tsx",
+        "src/img.ts",
+        "src/components/",
+        "src/data/",
         "src/services/cafes.ts",
         "src/App.test.tsx",
         "public/img/",
@@ -111,8 +113,8 @@
   "env": [],
   "tests": {
     "command": "npm test",
-    "run": 16,
-    "passed": 16,
+    "run": 19,
+    "passed": 19,
     "failed": 0
   }
 }

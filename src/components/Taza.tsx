@@ -23,7 +23,7 @@ function Corazon({ escala, y }: { escala: number; y: number }) {
   );
 }
 
-export function Taza() {
+export function Taza({ etiqueta }: { etiqueta: string }) {
   const [ondas, setOndas] = useState<Onda[]>([]);
   const svg = useRef<SVGSVGElement>(null);
   const ultima = useRef(0);
@@ -50,7 +50,7 @@ export function Taza() {
         viewBox="0 0 600 600"
         className="taza__svg"
         role="img"
-        aria-label="Taza de café con arte latte vista desde arriba"
+        aria-label={etiqueta}
         onPointerMove={(e) => ondear(e, false)}
         onPointerDown={(e) => ondear(e, true)}
       >
