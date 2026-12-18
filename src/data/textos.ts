@@ -89,7 +89,7 @@ const es = {
       ['100 %', 'arábica, secado al sol'],
       ['2003', 'el año en que empezamos, en Guayaquil'],
     ],
-    taza: 'Pasa el cursor o toca el café',
+    taza: 'Pasa el cursor y revuelve el capuchino',
   },
   viaje: {
     titulo: 'Del cafetal a tu taza',
@@ -311,7 +311,7 @@ const en: Textos = {
       ['100%', 'arabica, sun-dried'],
       ['2003', 'the year we started, in Guayaquil'],
     ],
-    taza: 'Hover over or tap the coffee',
+    taza: 'Hover to stir the cappuccino',
   },
   viaje: {
     titulo: 'From the farm to your cup',

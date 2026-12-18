@@ -24,7 +24,11 @@ npm run build    # producción en dist/
   estudio o en su foto. Se pausa con el botón, el puntero o el foco, y fuera de pantalla.
 - **Imágenes en HD:** todas salen de la tienda del cliente (originales de 800 a 2000 px); los empaques se recortaron.
   No se usaron fotos de Pinterest ni de bancos de imágenes (derechos de autor).
-- **Animaciones** SVG/CSS propias: gotas de condensación y brillo en las latas, taza con arte latte, viaje del grano
+- **Capuchino que se revuelve** (`Taza.tsx`, `espuma.ts`, `capuchino.ts`): al pasar el cursor (o arrastrar el dedo)
+  aparece un palito de madera y el café se revuelve con una simulación de fluido propia (velocidades sin divergencia
+  en una rejilla de 72×72 y color de 360×360 que viaja con ellas): el corazón se estira en remolinos y se mezcla con la
+  crema. Al salir de pantalla vuelve a estar recién servido. Sin librerías; ~9 ms por fotograma en escritorio.
+- **Animaciones** SVG/CSS propias: gotas de condensación y brillo en las latas, viaje del grano
   con el scroll, contadores, granos que flotan y brote que se mece. Todo se apaga con `prefers-reduced-motion`.
 - **Colores de EScoffee:** vino `#5a1424`, cereza `#8c1029`, granate `#7a1d33`, rosa `#ec6a7d`, plata `#f3eef0`.
   Tipografía Darker Grotesque y Newsreader.
