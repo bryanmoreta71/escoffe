@@ -9,17 +9,19 @@ export interface Cafe {
   linea: Linea;
   /** Lo que muestra la ilustración de la etiqueta del empaque. */
   nota: string;
+  /** Paisaje que ilustra la vitrina de regiones. */
+  lugar?: string;
 }
 
 export const cafes: readonly Cafe[] = [
-  { id: 'ecuador', nombre: 'Ecuador', linea: 'region', nota: 'Nuestro café de bandera.' },
-  { id: 'imbabura', nombre: 'Imbabura', linea: 'region', nota: 'La llama de los Andes del norte.' },
-  { id: 'amazonas', nombre: 'Amazonas', linea: 'region', nota: 'El tucán de la selva oriental.' },
-  { id: 'manabi', nombre: 'Manabí', linea: 'region', nota: 'El sombrero de paja toquilla. Aquí empezó el café ecuatoriano, en 1860.' },
-  { id: 'loja', nombre: 'Loja', linea: 'region', nota: 'La guitarra de la capital musical del país.' },
-  { id: 'galapagos', nombre: 'Galápagos', linea: 'region', nota: 'La tortuga gigante de las islas.' },
-  { id: 'zaruma', nombre: 'Zaruma', linea: 'region', nota: 'Tierra de oro y de café de altura.' },
-  { id: 'vilcabamba', nombre: 'Vilcabamba', linea: 'region', nota: 'El valle de la longevidad.' },
+  { id: 'ecuador', nombre: 'Ecuador', linea: 'region', nota: 'Nuestro café de bandera.', lugar: 'La Mitad del Mundo, en la latitud cero.' },
+  { id: 'imbabura', nombre: 'Imbabura', linea: 'region', nota: 'La llama de los Andes del norte.', lugar: 'El volcán Imbabura y el lago San Pablo.' },
+  { id: 'amazonas', nombre: 'Amazonas', linea: 'region', nota: 'El tucán de la selva oriental.', lugar: 'La selva y los ríos del oriente.' },
+  { id: 'manabi', nombre: 'Manabí', linea: 'region', nota: 'El sombrero de paja toquilla. Aquí empezó el café ecuatoriano, en 1860.', lugar: 'Playas y palmeras de la costa del Pacífico.' },
+  { id: 'loja', nombre: 'Loja', linea: 'region', nota: 'La guitarra de la capital musical del país.', lugar: 'Los valles del sur, tierra de músicos.' },
+  { id: 'galapagos', nombre: 'Galápagos', linea: 'region', nota: 'La tortuga gigante de las islas.', lugar: 'Islas volcánicas en medio del Pacífico.' },
+  { id: 'zaruma', nombre: 'Zaruma', linea: 'region', nota: 'Tierra de oro y de café de altura.', lugar: 'Un pueblo colonial en las montañas de El Oro.' },
+  { id: 'vilcabamba', nombre: 'Vilcabamba', linea: 'region', nota: 'El valle de la longevidad.', lugar: 'El valle a los pies del cerro Mandango.' },
   { id: 'clasico', nombre: 'Clásico Blend', linea: 'casa', nota: 'Suave y balanceado, para todos los días.' },
   { id: 'intenso', nombre: 'Intenso Blend', linea: 'casa', nota: 'Más cuerpo y más carácter en la taza.' },
   { id: 'forte', nombre: 'Forte Blend', linea: 'casa', nota: 'El más fuerte de la casa.' },

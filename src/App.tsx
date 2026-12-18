@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Contador } from './components/Contador';
 import { iniciarMovimiento } from './components/movimiento';
+import { Regiones } from './components/Regiones';
 import { Taza } from './components/Taza';
 import { Viaje } from './components/Viaje';
 import { cafes, contacto, cursos, lineas, type Linea } from './data/contenido';
@@ -153,6 +154,8 @@ function Cafes() {
         <h2 id="cafes-titulo">Trece cafés, un mapa del Ecuador</h2>
         <p>Cada empaque lleva dibujada su región: la llama de Imbabura, el tucán del Amazonas, la tortuga de Galápagos.</p>
       </div>
+      <Regiones img={img} />
+      <h3 className="cafes__coleccion">Toda la colección</h3>
       <div className="cafes__controles">
         <div className="filtro" role="group" aria-label="Filtrar cafés">
           {lineas.map((l) => (
