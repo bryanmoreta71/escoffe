@@ -873,29 +873,44 @@ a {
   position: sticky;
   top: 0;
   display: grid;
-  grid-template-rows: auto 1fr;
+  /* una sola columna: título, escena y texto de la etapa uno bajo el otro, centrados */
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  justify-items: center;
+  align-items: center;
+  row-gap: 0.5rem;
   height: 100svh;
-  padding: 2rem var(--margen);
+  /* deja libre la cabecera fija (64px) */
+  padding: 5rem var(--margen) 1.5rem;
   overflow: hidden;
+  text-align: center;
 }
 .viaje__texto {
-  position: relative;
-  z-index: 1;
+  display: contents;
 }
 .viaje__texto h2 {
-  font-size: clamp(2.4rem, 5vw, 4.6rem);
+  font-size: clamp(2rem, 4.2vw, 3.6rem);
   color: var(--vino);
 }
+.viaje__escena {
+  order: 1;
+  width: auto;
+  height: 100%;
+  max-height: 56svh;
+  max-width: 100%;
+  overflow: visible;
+}
 .viaje__etapas {
+  order: 2;
   position: relative;
-  margin: 1.25rem 0 0;
+  width: min(100%, 34rem);
+  margin: 0;
   padding: 0;
   list-style: none;
-  min-height: 9.5rem;
+  min-height: 8.5rem;
 }
 .viaje__etapas li {
   position: absolute;
-  inset: 0 auto auto 0;
+  inset: 0 0 auto;
   opacity: 0;
   transform: translateY(0.8rem);
   transition:
@@ -907,33 +922,24 @@ a {
   transform: none;
 }
 .viaje__etapas h3 {
-  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-size: clamp(1.8rem, 3.2vw, 2.6rem);
   color: var(--cereza);
 }
 .viaje__etapas p {
-  margin-top: 0.6rem;
-  max-width: 26em;
+  margin: 0.4rem auto 0;
+  max-width: 30em;
 }
 .viaje__barra {
+  order: 3;
+  width: min(100%, 20rem);
   height: 3px;
-  margin-top: 1rem;
   background: rgb(90 20 36 / 0.15);
-  max-width: 24rem;
 }
 .viaje__barra span {
   display: block;
   height: 100%;
   background: var(--cereza);
   transform-origin: left;
-}
-.viaje__escena {
-  justify-self: center;
-  align-self: center;
-  width: auto;
-  height: 100%;
-  max-height: 34rem;
-  max-width: 100%;
-  overflow: visible;
 }
 .viaje__humo path {
   stroke: #8f7f78;
@@ -969,23 +975,6 @@ a {
 .viaje__lista p {
   margin-top: 0.5rem;
 }
-@media (min-width: 62rem) {
-  .viaje__fijo {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    grid-template-rows: 1fr;
-    align-items: center;
-    padding: 2rem var(--margen);
-  }
-  .viaje__escena {
-    height: auto;
-    width: 100%;
-    max-height: 86svh;
-  }
-  .viaje__etapas {
-    min-height: 12rem;
-  }
-}
-
 .solo-lector {
   position: absolute;
   width: 1px;
