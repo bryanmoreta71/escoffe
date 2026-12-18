@@ -1,6 +1,6 @@
 // Superficie de un capuchino visto desde arriba, dibujada en un lienzo de n×n: crema caramelo con pecas,
-// borde oscuro junto a la porcelana y un tulipán en capas (como el de un barista), con bordes irregulares
-// gracias a una deformación con ruido. Siempre sale igual (semilla fija).
+// borde oscuro junto a la porcelana y un tulipán en capas, limpio y simétrico como el de un barista.
+// Siempre sale igual (semilla fija).
 
 function aleatorio(semilla: number) {
   return () => {
@@ -8,24 +8,6 @@ function aleatorio(semilla: number) {
     let t = Math.imul(semilla ^ (semilla >>> 15), 1 | semilla);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** Ruido suave (value noise) en [0, 1]. */
-function ruido(semilla: number) {
-  const h = (i: number, j: number) => {
-    const s = Math.sin(i * 127.1 + j * 311.7 + semilla * 74.7) * 43758.5453;
-    return s - Math.floor(s);
-  };
-  const suave = (t: number) => t * t * (3 - 2 * t);
-  return (x: number, y: number) => {
-    const i = Math.floor(x);
-    const j = Math.floor(y);
-    const fx = suave(x - i);
-    const fy = suave(y - j);
-    const a = h(i, j) + (h(i + 1, j) - h(i, j)) * fx;
-    const b = h(i, j + 1) + (h(i + 1, j + 1) - h(i, j + 1)) * fx;
-    return a + (b - a) * fy;
   };
 }
 
@@ -40,11 +22,11 @@ function punto(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, c
 /** Media luna con las puntas hacia arriba: una "ala" del tulipán. */
 function ala(y: number, w: number, h: number, t: number): Path2D {
   const p = new Path2D();
-  p.moveTo(-w, y - h * 0.5);
-  p.bezierCurveTo(-w * 1.02, y + h * 1.05, w * 1.02, y + h * 1.05, w, y - h * 0.5);
-  p.bezierCurveTo(w * 0.98, y - h * 0.62, w * 0.86, y - h * 0.66, w * 0.8, y - h * 0.58);
-  p.bezierCurveTo(w * 0.76, y + h - t, -w * 0.76, y + h - t, -w * 0.8, y - h * 0.58);
-  p.bezierCurveTo(-w * 0.86, y - h * 0.66, -w * 0.98, y - h * 0.62, -w, y - h * 0.5);
+  p.moveTo(-w, y - h * 0.75);
+  p.bezierCurveTo(-w * 1.04, y + h * 1.05, w * 1.04, y + h * 1.05, w, y - h * 0.75);
+  p.quadraticCurveTo(w * 0.96, y - h * 0.86, w * 0.88, y - h * 0.8);
+  p.bezierCurveTo(w * 0.84, y + h - t, -w * 0.84, y + h - t, -w * 0.88, y - h * 0.8);
+  p.quadraticCurveTo(-w * 0.96, y - h * 0.86, -w, y - h * 0.75);
   p.closePath();
   return p;
 }
@@ -100,109 +82,62 @@ export function dibujarCapuchino(ctx: CanvasRenderingContext2D, n: number) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, n, n);
 
-  // 2. el tulipán, en una capa aparte para deformarlo luego
+  // 2. el tulipán: simétrico y limpio, como lo sirve un barista con oficio
   const capa = document.createElement('canvas');
   capa.width = capa.height = n;
   const d = capa.getContext('2d')!;
-  d.translate(c - 6 * k, c + 2 * k);
-  d.rotate(-0.17);
-  d.scale(k, k);
+  d.translate(c - 4 * k, c + 2 * k);
+  d.rotate(-0.12);
+  d.scale(k * 1.1, k * 1.1);
 
   const formas: Path2D[] = [];
-  // gran banda en U que abraza el dibujo por abajo
+  // gran banda en U que abraza el dibujo por abajo, con las puntas redondeadas
   const u = new Path2D();
-  u.moveTo(-128, -30);
-  u.bezierCurveTo(-136, 176, 136, 176, 126, -36);
-  u.bezierCurveTo(122, -50, 100, -50, 98, -32);
-  u.bezierCurveTo(104, 122, -104, 126, -98, -26);
-  u.bezierCurveTo(-100, -42, -122, -44, -128, -30);
+  u.moveTo(-112, -18);
+  u.bezierCurveTo(-118, 134, 118, 134, 112, -18);
+  u.quadraticCurveTo(104, -36, 93, -24);
+  u.bezierCurveTo(96, 96, -96, 96, -93, -24);
+  u.quadraticCurveTo(-104, -36, -112, -18);
   u.closePath();
   formas.push(u);
-  // cuatro alas, cada una más pequeña y algo torcida: a mano nunca salen iguales
-  const alas: [number, number, number, number, number, number][] = [
-    [46, 92, 42, 35, 2, 0.02],
-    [17, 75, 36, 30, -3, -0.03],
-    [-10, 58, 30, 25, 2, 0.04],
-    [-34, 42, 25, 21, -1, -0.02],
-  ];
-  for (const [y, w, h, t, dx, giro] of alas) {
-    const m = new DOMMatrix().translate(dx, 0).rotate((giro * 180) / Math.PI);
-    const p = new Path2D();
-    p.addPath(ala(y, w, h, t), m);
-    formas.push(p);
-  }
-  formas.push(corazon(1, -62, 1.85));
+  // tres alas, cada una más pequeña, encajadas una en el hueco de la otra
+  const alas = [
+    [34, 82, 44, 38],
+    [4, 64, 38, 32],
+    [-22, 47, 31, 26],
+  ] as const;
+  for (const [y, w, h, t] of alas) formas.push(ala(y, w, h, t));
+  formas.push(corazon(0, -58, 1.95));
 
-  desenfocar(d, 3.5); // bordes oscuros donde la leche empuja la crema
-  d.strokeStyle = 'rgba(112,54,22,0.55)';
-  d.lineWidth = 6;
+  desenfocar(d, 2.5); // borde algo más oscuro donde la leche empuja la crema
+  d.strokeStyle = 'rgba(120,58,24,0.4)';
+  d.lineWidth = 4;
   for (const f of formas) d.stroke(f);
-  desenfocar(d, 1);
-  g = d.createRadialGradient(0, 10, 0, 0, 10, 150);
-  g.addColorStop(0, '#fdfaf4');
-  g.addColorStop(0.6, '#f6ede0');
-  g.addColorStop(1, '#ead9c2');
+  desenfocar(d, 0.9);
+  g = d.createRadialGradient(0, 0, 0, 0, 0, 140);
+  g.addColorStop(0, '#fffcf7');
+  g.addColorStop(0.65, '#f8f0e4');
+  g.addColorStop(1, '#eee0cc');
   d.fillStyle = g;
   for (const f of formas) d.fill(f);
-  // ondas finas de crema que quedan en la leche al mover la jarra
-  desenfocar(d, 1.2);
-  d.strokeStyle = 'rgba(170,110,62,0.3)';
-  d.lineWidth = 1.6;
-  for (const [y, w, h, t, dx] of alas) {
-    d.beginPath();
-    d.moveTo(-w * 0.86 + dx, y - h * 0.3);
-    d.bezierCurveTo(-w * 0.8 + dx, y + h * 0.9 - t * 0.3, w * 0.8 + dx, y + h * 0.9 - t * 0.3, w * 0.86 + dx, y - h * 0.3);
-    d.stroke();
-  }
-  // el corte final: la jarra atraviesa todo de arriba abajo y deja una línea de crema
-  desenfocar(d, 1.1);
-  d.strokeStyle = 'rgba(176,112,64,0.95)';
+  // el corte final: la jarra atraviesa el dibujo de arriba abajo y deja una línea fina de crema
+  desenfocar(d, 0.8);
+  d.strokeStyle = 'rgba(182,120,72,0.95)';
   d.lineCap = 'round';
-  for (const [ancho, y0, y1] of [
-    [3.4, -96, 60],
-    [2.6, 60, 118],
-    [1.5, 118, 132],
-  ] as const) {
-    d.lineWidth = ancho;
-    d.beginPath();
-    d.moveTo(1 + y0 * 0.015, y0);
-    d.quadraticCurveTo(3, (y0 + y1) / 2, 1 + y1 * 0.015, y1);
-    d.stroke();
-  }
+  d.lineWidth = 2.6;
+  d.beginPath();
+  d.moveTo(0, -84);
+  d.lineTo(0, 60);
+  d.stroke();
+  d.lineWidth = 1.8;
+  d.beginPath();
+  d.moveTo(0, 60);
+  d.lineTo(0, 99);
+  d.stroke();
   desenfocar(d, 0);
-
-  // 3. deformación con ruido: nada de bordes perfectos
-  const fuente = d.getImageData(0, 0, n, n);
-  const destino = d.createImageData(n, n);
-  const r1 = ruido(1);
-  const r2 = ruido(2);
-  const escala = 26 * k;
-  const amplitud = 5.5 * k;
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) {
-      const nx = r1(x / escala, y / escala) * 0.7 + r1(x / (escala / 3), y / (escala / 3)) * 0.3 - 0.5;
-      const ny = r2(x / escala, y / escala) * 0.7 + r2(x / (escala / 3), y / (escala / 3)) * 0.3 - 0.5;
-      const sx = Math.min(n - 1.001, Math.max(0, x + nx * 2 * amplitud));
-      const sy = Math.min(n - 1.001, Math.max(0, y + ny * 2 * amplitud));
-      const i = sx | 0;
-      const j = sy | 0;
-      const fx = sx - i;
-      const fy = sy - j;
-      const o = (y * n + x) * 4;
-      const q = (j * n + i) * 4;
-      const r = n * 4;
-      const f = fuente.data;
-      for (let ch = 0; ch < 4; ch++) {
-        const a = f[q + ch]! + (f[q + 4 + ch]! - f[q + ch]!) * fx;
-        const b = f[q + r + ch]! + (f[q + r + 4 + ch]! - f[q + r + ch]!) * fx;
-        destino.data[o + ch] = a + (b - a) * fy;
-      }
-    }
   d.setTransform(1, 0, 0, 1, 0, 0);
-  d.putImageData(destino, 0, 0);
-  desenfocar(ctx, 0.5);
+  const destino = d.getImageData(0, 0, n, n);
   ctx.drawImage(capa, 0, 0);
-  desenfocar(ctx, 0);
 
   // 4. pecas de la crema (no sobre la leche) y microespuma
   const alfa = destino.data;
